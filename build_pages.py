@@ -1,8 +1,8 @@
 """Build the inner pages of the MRR site (404, privacy, terms, contact card) and the vCard.
-Usage: python -I build_pages.py <site_dir>"""
+Usage: python build_pages.py   (writes next to this file, the repo root)"""
 import os, sys, json
 
-SITE = sys.argv[1]
+SITE = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
 D = 'https://mrrpainting.escolats.com.br'
 HOST = D.replace('https://', '')
 V = '20261211'

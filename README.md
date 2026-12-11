@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="site/assets/logo/mrr-badge-color.svg" alt="MRR Painting Services" width="150">
+<img src="assets/logo/mrr-badge-color.svg" alt="MRR Painting Services" width="150">
 
 # MRR Painting Services
 
@@ -72,43 +72,39 @@ Nenhuma URL mostra `.html`. O `.htaccess` redireciona `/pagina.html` para `/pagi
 ## Estrutura
 
 ```
-.
-├── site/                      ← tudo que vai para o public_html
-│   ├── index.html
-│   ├── privacy-policy.html
-│   ├── terms-of-use.html
-│   ├── redirect.html
-│   ├── 404.html
-│   ├── css/styles.css
-│   ├── js/
-│   │   ├── main.js            menu, revelação no scroll, ZIP checker, formulário, órfãs
-│   │   ├── antispam.js        proteção do formulário
-│   │   └── zips.js            ZIP codes atendidos
-│   ├── assets/
-│   │   ├── fonts/             woff2 self hosted
-│   │   ├── icons/             favicons e ícones do manifest
-│   │   ├── img/               fotos WebP (com .json de procedência)
-│   │   ├── logo/
-│   │   └── mrr-painting-services.vcf
-│   ├── .htaccess              HTTPS, URLs limpas, cache e cabeçalhos de segurança
-│   ├── robots.txt
-│   ├── sitemap.xml
-│   ├── site.webmanifest
-│   ├── humans.txt
-│   ├── llms.txt
-│   └── favicon.ico
-├── build_pages.py             gera 404, legais, /redirect e o vCard
-├── tools/devserver.py         servidor local com URLs limpas
-├── DESIGN.md                  sistema visual (cores, tipo, componentes, regras)
-└── docs/                      imagens deste README
+.                              ← raiz do repositório = raiz do site (public_html)
+├── index.html
+├── privacy-policy.html
+├── terms-of-use.html
+├── redirect.html
+├── 404.html
+├── css/styles.css
+├── js/
+│   ├── main.js                menu, revelação no scroll, ZIP checker, formulário, órfãs
+│   ├── antispam.js            proteção do formulário
+│   └── zips.js                ZIP codes atendidos
+├── assets/
+│   ├── fonts/                 woff2 self hosted
+│   ├── icons/                 favicons e ícones do manifest
+│   ├── img/                   fotos WebP (com .json de procedência)
+│   ├── logo/
+│   └── mrr-painting-services.vcf
+├── .htaccess                  HTTPS, URLs limpas, cache e cabeçalhos de segurança
+├── robots.txt · sitemap.xml · site.webmanifest · humans.txt · llms.txt · favicon.ico
+│
+├── build_pages.py             gera 404, legais, /redirect e o vCard     (bloqueado no servidor)
+├── tools/devserver.py         servidor local com URLs limpas           (bloqueado no servidor)
+└── docs/                      imagens deste README                     (bloqueado no servidor)
 ```
+
+O `.htaccess` devolve 404 para `docs/`, `tools/`, arquivos `.md`, `.py`, `.json` e qualquer arquivo ou pasta que comece com ponto. Assim o repositório pode ir inteiro para o `public_html`.
 
 <br>
 
 ## Rodando localmente
 
 ```bash
-python tools/devserver.py site 8766
+python tools/devserver.py
 ```
 
 Abra <http://127.0.0.1:8766>. Esse servidor imita o `.htaccess`: `/privacy-policy` serve `privacy-policy.html` e caminhos inexistentes devolvem o `404.html`.
@@ -118,7 +114,7 @@ Abra <http://127.0.0.1:8766>. Esse servidor imita o `.htaccess`: `/privacy-polic
 `404.html`, `privacy-policy.html`, `terms-of-use.html`, `redirect.html` e o vCard são **gerados**. Edite o `build_pages.py` e rode:
 
 ```bash
-python build_pages.py site
+python build_pages.py
 ```
 
 Para mostrar o Facebook no cartão de visitas, preencha `FACEBOOK` no topo do script e gere de novo.
@@ -127,7 +123,7 @@ Para mostrar o Facebook no cartão de visitas, preencha `FACEBOOK` no topo do sc
 
 ## Publicando na Hostinger
 
-1. Envie o **conteúdo** da pasta `site/` para o `public_html`, incluindo o `.htaccess`.
+1. No hPanel, em **Avançado › Git**, conecte este repositório no branch `main` com o diretório de instalação vazio (raiz do `public_html`). Use **Deploy** a cada atualização, ou ative o deploy automático pelo webhook.
 2. Ative o SSL do domínio no hPanel.
 3. Troque a versão dos arquivos em todas as páginas (veja abaixo).
 4. Envie o `sitemap.xml` no Google Search Console.
@@ -166,7 +162,6 @@ O `antispam.js` roda antes do envio:
 - Inglês americano, sem travessões e sem ponto e vírgula.
 - Títulos e botões em Title Case, sem palavras órfãs.
 - Nenhum depoimento, nota ou foto inventada. As fotos de obra são da MRR, sem EXIF nem localização.
-- O sistema visual completo está no [DESIGN.md](DESIGN.md).
 
 <br>
 

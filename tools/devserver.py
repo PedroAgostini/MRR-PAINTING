@@ -1,6 +1,7 @@
 """Local dev server that mimics the .htaccess clean URLs: /page -> page.html, missing -> 404.html (status 404)."""
 import http.server, os, sys
-ROOT = sys.argv[1]; PORT = int(sys.argv[2])
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 8766
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def send_head(self):
