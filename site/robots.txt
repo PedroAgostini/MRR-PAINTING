@@ -1,0 +1,5 @@
+# MRR Painting Services
+User-agent: *
+Allow: /
+
+Sitemap: https://mrrpainting.escolats.com.br/sitemap.xml

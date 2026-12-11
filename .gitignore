@@ -1,0 +1,20 @@
+# Only the website, its generator and public docs go to Git.
+# Client briefs, raw photos and working folders stay local.
+BRIEF_*.md
+ONE PAGE*.md
+PRODUCT.md
+fotos/
+_source-images/
+logos/
+.impeccable/
+
+# System and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.env
+.env.*

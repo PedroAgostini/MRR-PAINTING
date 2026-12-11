@@ -1,0 +1,12 @@
+{
+  "type": "ai_generated_illustration",
+  "tool": "built-in image_gen",
+  "createdOn": "2026-12-11",
+  "userRequest": "gere uma nova foto que faca mais sentido com commercial painting",
+  "subject": "Painter repainting an established retail storefront, with display windows, a sales counter and protected shelving.",
+  "usage": "Illustration for the Commercial Painting service card. Not a real MRR job, employee, client or location.",
+  "promptFile": "_source-images/commercial-storefront-generation/prompt.txt",
+  "originalFile": "_source-images/commercial-storefront-generation/commercial-storefront-original.png",
+  "processing": "Resized from 1672x941 to 1400x788 and encoded as WebP at quality 88. No further scene changes.",
+  "replaces": "svc-commercial-interior-spraying.webp"
+}

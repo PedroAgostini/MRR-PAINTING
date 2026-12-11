@@ -1,0 +1,20 @@
+/* TEAM */
+Client: MRR Painting Services
+Founder: Marcos Ribeiro
+Location: South Yarmouth, Massachusetts, USA
+Contact: mrrpaintingservices [at] gmail.com
+
+Design and development: Eu Sou TS
+Site: https://eusouts.com.br/
+
+/* THANKS */
+The MRR crew, for the job site photos.
+
+/* SITE */
+Last update: 2026/12/11
+Language: English (US)
+Standards: HTML5, CSS3, WCAG 2.2 AA, Schema.org
+Components: Vanilla JavaScript, no frameworks
+Fonts: Hanken Grotesk, Instrument Serif, Geist Mono (self hosted)
+Forms: Web3Forms
+Hosting: Hostinger
