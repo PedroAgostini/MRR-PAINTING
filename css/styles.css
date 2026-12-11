@@ -244,11 +244,7 @@ p, li, dd, dt, blockquote, label, figcaption, .lede { text-wrap: pretty; }
 .bcard { position: relative; overflow: hidden; isolation: isolate; width: min(100%, 480px); padding: clamp(28px, 6vw, 44px); border-radius: var(--r-panel); background: var(--ink); color: var(--on-dark); }
 .bcard .watermark { z-index: -1; width: 520px; right: -42%; top: -18%; }
 .bcard__head { text-align: center; }
-.bcard__head img { width: 116px; height: auto; margin: 0 auto 22px; }
-.bcard__head h1 { font-size: clamp(2rem, 1.6rem + 2vw, 2.5rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.03em; }
-.bcard__head h1 em { color: #DCE6FF; }
-.bcard__head h1 .ln { display: block; }
-.bcard__head p { margin: 14px auto 0; max-width: 34ch; color: var(--on-dark-muted); }
+.bcard__head img { width: 116px; height: auto; margin: 0 auto; }
 .bcard__links { display: grid; gap: 8px; margin-top: 30px; }
 .bcard__links a { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px 10px 10px; border-radius: 10px; background: rgba(244, 246, 251, .07); text-decoration: none; transition: background-color .25s var(--ease); }
 .bcard__links a:hover { background: rgba(244, 246, 251, .13); }
