@@ -157,7 +157,7 @@ Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão 
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261211.2`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261211.3`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
@@ -179,7 +179,7 @@ O `antispam.js` roda antes do envio:
 
 ## Landing page `/lp/` e leads
 
-O formulário da LP envia para `api/lead.php`, que:
+O formulário da LP tem duas etapas: **1. projeto** (serviço, prazo e ZIP) e **2. contato** (nome, telefone, e-mail e detalhes opcionais). Sem JavaScript, as duas aparecem juntas e o envio funciona igual. Ele envia para `api/lead.php`, que:
 
 1. valida os campos no servidor (as mesmas regras da tela);
 2. descarta robôs em silêncio (campo isca e envio em menos de 3 segundos);
@@ -187,7 +187,7 @@ O formulário da LP envia para `api/lead.php`, que:
 4. grava o lead **fora do `public_html`** (`../mrr-private/leads/leads-AAAA-MM.jsonl`), com UTM, gclid, gbraid e wbraid;
 5. avisa por e-mail (e webhook, se configurado). Se o aviso falhar, o lead continua salvo e o envio é refeito depois.
 
-Só depois de o servidor confirmar, a página envia `generate_lead` ao dataLayer (com um `lead_id` opaco, sem dados pessoais) e abre `/thanks/`. Acesso direto ao `/thanks/` mostra um conteúdo neutro. A página também envia `form_start` e `phone_click`.
+Só depois de o servidor confirmar, a página envia `generate_lead` ao dataLayer (com um `lead_id` opaco, sem dados pessoais) e abre `/thanks/`. Acesso direto ao `/thanks/` mostra um conteúdo neutro. A página também envia `form_start`, `form_step` (quando a pessoa passa para a etapa 2) e `phone_click`.
 
 ### Configuração no servidor
 

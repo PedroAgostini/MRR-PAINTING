@@ -64,6 +64,21 @@
 .lpform__fine a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .field .opt { font-weight: 400; color: var(--muted); }
 
+/* Two step form: project first, contact second. Without JS both steps show and the form still posts. */
+.lpform__progress { margin-top: 18px; }
+.lpform__progress p { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lpform__bars { display: flex; gap: 6px; margin-top: 8px; }
+.lpform__bars span { flex: 1; height: 4px; border-radius: 4px; background: var(--fog-2); transition: background-color .3s var(--ease); }
+.lpform__bars span.is-done { background: var(--signal); }
+.lpform__step { border: 0; margin: 0; padding: 0; min-width: 0; }
+.lpform__step[hidden], .lpform__progress[hidden], .lpform [data-next][hidden], .lpform [data-back][hidden], .lpform [data-next-note][hidden] { display: none; }
+.lpform__step.is-entering { animation: lpstep .35s var(--ease); }
+@keyframes lpstep { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lpform__step.is-entering { animation: none; } }
+.lpform__quick { margin-top: 10px; text-align: center; font-size: .875rem; color: var(--muted); }
+.lpform__back { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 8px; background: none; border: 0; cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: .8125rem; letter-spacing: .01em; }
+.lpform__back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
 /* Trust bar */
 .trust { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper); border-radius: var(--r-panel); }
 .trust li { display: flex; flex-direction: column; gap: 4px; padding: clamp(20px, 2.4vw, 30px) clamp(20px, 2.6vw, 36px); }

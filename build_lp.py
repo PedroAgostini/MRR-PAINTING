@@ -129,24 +129,39 @@ def lead_form(p, form_id, anchor, title, intro):
                 f'<option value="">{ph}</option>{o}</select>')
 
     hidden = ''.join(f'<input type="hidden" name="{h}" value="">' for h in HIDDEN)
+    details = (f'<textarea id="{p}-project_details" name="project_details" rows="2" maxlength="2000" '
+               f'aria-describedby="{p}-project_details-err"></textarea>')
     return f'''      <form class="lpform" id="{anchor}" action="/api/lead.php" method="post" novalidate data-lead-form data-form-id="{form_id}" aria-labelledby="{p}-title">
         <h2 class="lpform__title" id="{p}-title">{title}</h2>
         <p class="lpform__intro">{intro}</p>
+        <div class="lpform__progress" data-progress hidden>
+          <p aria-hidden="true" data-progress-label>Step 1 of 2 · Your Project</p>
+          <div class="lpform__bars" aria-hidden="true"><span class="is-done"></span><span></span></div>
+        </div>
         <input type="hidden" name="form_id" value="{form_id}">{hidden}
         <div class="hp" aria-hidden="true"><label>Leave this field empty <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label></div>
-{field(p, 'full_name', 'Full Name', inp('full_name', 'text', 'name', ' maxlength="100"'))}
-        <div class="row2">
-{field(p, 'phone', 'Phone Number', inp('phone', 'tel', 'tel', ' inputmode="tel" maxlength="20"'))}
-{field(p, 'zip_code', 'ZIP Code', inp('zip_code', 'text', 'postal-code', ' inputmode="numeric" maxlength="5"'))}
-        </div>
-{field(p, 'email', 'Email Address', inp('email', 'email', 'email', ' maxlength="254"'))}
+        <fieldset class="lpform__step" data-step="1">
+          <legend class="sr-only">Step 1 of 2: Your Project</legend>
 {field(p, 'service', 'What would you like to have painted?', sel('service', 'Select a service', SERVICE_OPTIONS))}
 {field(p, 'timeline', 'When would you like to start?', sel('timeline', 'Select a timeframe', TIMELINE_OPTIONS))}
-{field(p, 'project_details', 'Tell us a little about your project', f'<textarea id="{p}-project_details" name="project_details" rows="3" maxlength="2000" aria-describedby="{p}-project_details-err"></textarea>', opt=True)}
-        <button class="btn btn--ink btn--block" type="submit"><span class="btn__label">Request My {ESTIMATE}</span><span class="btn__arrow">{ARROW}</span></button>
-        <p class="lpform__status" data-status role="alert" hidden></p>
+{field(p, 'zip_code', 'Project ZIP Code', inp('zip_code', 'text', 'postal-code', ' inputmode="numeric" maxlength="5"'))}
+          <button class="btn btn--ink btn--block" type="button" data-next hidden><span class="btn__label">Continue</span><span class="btn__arrow">{ARROW}</span></button>
+          <p class="lpform__quick" data-next-note hidden>Step 2 is just your contact details.</p>
+        </fieldset>
+        <fieldset class="lpform__step" data-step="2">
+          <legend class="sr-only">Step 2 of 2: Your Contact Details</legend>
+          <div class="row2">
+{field(p, 'full_name', 'Full Name', inp('full_name', 'text', 'name', ' maxlength="100"'))}
+{field(p, 'phone', 'Phone Number', inp('phone', 'tel', 'tel', ' inputmode="tel" maxlength="20"'))}
+          </div>
+{field(p, 'email', 'Email Address', inp('email', 'email', 'email', ' maxlength="254"'))}
+{field(p, 'project_details', 'Anything else we should know?', details, opt=True)}
+          <button class="btn btn--ink btn--block" type="submit"><span class="btn__label">Request My {ESTIMATE}</span><span class="btn__arrow">{ARROW}</span></button>
+          <button class="lpform__back" type="button" data-back hidden>Back to Step 1</button>
+          <p class="lpform__status" data-status role="alert" hidden></p>
+          <p class="lpform__fine">By submitting this form, you agree that MRR Painting Services may contact you regarding your painting estimate. Please review our <a href="/privacy-policy">Privacy Policy</a>.</p>
+        </fieldset>
         <p class="sr-only" aria-live="polite" data-live></p>
-        <p class="lpform__fine">By submitting this form, you agree that MRR Painting Services may contact you regarding your painting estimate. Please review our <a href="/privacy-policy">Privacy Policy</a>.</p>
       </form>'''
 
 

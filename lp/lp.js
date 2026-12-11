@@ -27,7 +27,7 @@
       e.preventDefault();
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      var first = target.querySelector('input:not([type="hidden"]):not([tabindex="-1"])');
+      var first = Array.prototype.filter.call(target.querySelectorAll('input:not([type="hidden"]):not([tabindex="-1"]), select, textarea'), function (el) { return el.offsetParent; })[0];
       if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, reduce ? 0 : 450);
     });
   });
@@ -130,9 +130,9 @@
       if (msg) { el.setAttribute('aria-invalid', 'true'); err.textContent = msg; }
       else { el.removeAttribute('aria-invalid'); err.textContent = ''; }
     }
-    function validate() {
+    function validate(names) {
       var bad = [];
-      Object.keys(CHECK).forEach(function (name) {
+      (names || Object.keys(CHECK)).forEach(function (name) {
         var el = field(name); if (!el) return;
         var ok = CHECK[name](el.value || '');
         setError(name, ok ? '' : MSG[name]);
@@ -143,10 +143,54 @@
     /* After a first attempt, fix messages as the visitor corrects each field */
     Object.keys(CHECK).forEach(function (name) {
       var el = field(name); if (!el) return;
-      var recheck = function () { if (tried) setError(name, CHECK[name](el.value || '') ? '' : MSG[name]); };
+      /* Never nag about an empty field the visitor has not reached yet: blank fields are flagged on Continue or submit */
+      var recheck = function () { if (tried && (el.value || el.getAttribute('aria-invalid') === 'true')) setError(name, CHECK[name](el.value || '') ? '' : MSG[name]); };
       el.addEventListener('blur', recheck);
       el.addEventListener('change', recheck);
     });
+
+    /* Two steps: project first (quick choices), contact details second */
+    var steps = form.querySelectorAll('[data-step]');
+    var step = 1, stepSent = false;
+    var namesIn = function (n) {
+      return Object.keys(CHECK).filter(function (name) { var el = field(name); return el && el.closest('[data-step]') === steps[n - 1]; });
+    };
+    var progress = form.querySelector('[data-progress]');
+    var progressLabel = form.querySelector('[data-progress-label]');
+    var LABELS = ['Your Project', 'Your Contact Details'];
+    function goTo(n, focus) {
+      if (steps.length < 2) return;
+      step = n;
+      steps.forEach(function (s, i) {
+        var on = i === n - 1;
+        s.hidden = !on;
+        s.classList.toggle('is-entering', on && focus);
+      });
+      form.querySelectorAll('.lpform__bars span').forEach(function (b, i) { b.classList.toggle('is-done', i < n); });
+      progressLabel.textContent = 'Step ' + n + ' of 2 · ' + LABELS[n - 1];
+      if (focus) {
+        live.textContent = 'Step ' + n + ' of 2: ' + LABELS[n - 1];
+        var r = form.getBoundingClientRect();
+        if (r.top < 0) form.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        var first = steps[n - 1].querySelector('input, select, textarea');
+        if (first) first.focus({ preventScroll: true });
+      }
+    }
+    function next() {
+      tried = true;
+      var bad = validate(namesIn(1));
+      if (bad.length) { live.textContent = 'Please check the highlighted fields.'; bad[0].focus(); return; }
+      start();
+      if (!stepSent) { stepSent = true; track.push({ event: 'form_step', form_id: formId, step: 2, page_type: PAGE_TYPE }); }
+      goTo(2, true);
+    }
+    if (steps.length > 1) {
+      progress.hidden = false;
+      form.querySelectorAll('[data-next], [data-back], [data-next-note]').forEach(function (b) { b.hidden = false; });
+      form.querySelector('[data-next]').addEventListener('click', next);
+      form.querySelector('[data-back]').addEventListener('click', function () { goTo(1, true); });
+      goTo(1, false);
+    }
 
     function busy(on) {
       sending = on;
@@ -170,9 +214,11 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (sending) return;
+      if (steps.length > 1 && step === 1) { next(); return; }
       tried = true;
       status.hidden = true;
       var bad = validate();
+      if (bad.length && steps.length > 1 && namesIn(1).indexOf(bad[0].name) > -1) goTo(1, false);
       if (bad.length) {
         live.textContent = 'Please check the highlighted fields.';
         bad[0].focus();
@@ -223,6 +269,7 @@
             setError(name, data.errors[name]);
             if (!first && field(name)) first = field(name);
           });
+          if (first && steps.length > 1 && namesIn(1).indexOf(first.name) > -1) goTo(1, false);
           live.textContent = 'Please check the highlighted fields.';
           if (first) first.focus();
           return;
@@ -233,7 +280,7 @@
 
     /* Coming back with the browser Back button: make the form usable again, never resend */
     window.addEventListener('pageshow', function (ev) {
-      if (ev.persisted) { busy(false); freshId(); live.textContent = ''; }
+      if (ev.persisted) { busy(false); freshId(); live.textContent = ''; goTo(1, false); }
     });
   });
 })();
