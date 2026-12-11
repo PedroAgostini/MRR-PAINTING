@@ -62,6 +62,8 @@ Não há framework, build nem dependências. São arquivos estáticos prontos pa
 | `/` | `index.html` | ✅ |
 | `/privacy-policy` | `privacy-policy.html` | ✅ |
 | `/terms-of-use` | `terms-of-use.html` | ✅ |
+| `/lp/` | `lp/index.html` (landing page de pintura interna para mídia paga) | ✅ (❌ no ambiente de teste) |
+| `/thanks/` | `thanks/index.html` (confirmação global dos formulários da LP) | ❌ |
 | `/redirect` | `redirect.html` (cartão de visitas com site, telefone, SMS, e-mail, Instagram e vCard) | ❌ |
 | qualquer outra | `404.html` | ❌ |
 
@@ -78,10 +80,17 @@ Nenhuma URL mostra `.html`. O `.htaccess` redireciona `/pagina.html` para `/pagi
 ├── terms-of-use.html
 ├── redirect.html
 ├── 404.html
+├── lp/                        landing page de pintura interna (index.html, lp.css, lp.js)
+├── thanks/                    página de obrigado (confirmação só depois de envio real)
+├── api/
+│   ├── lead.php               recebe os leads da LP (validação, antispam, gravação, aviso)
+│   ├── config.php             configurações padrão (sem segredos)
+│   └── .htaccess              só o lead.php é acessível
 ├── css/styles.css
 ├── js/
 │   ├── main.js                menu, revelação no scroll, ZIP checker, formulário, órfãs
 │   ├── antispam.js            proteção do formulário
+│   ├── track.js               dataLayer, UTM/gclid/gbraid/wbraid e cliques no telefone
 │   └── zips.js                ZIP codes atendidos
 ├── assets/
 │   ├── fonts/                 woff2 self hosted
@@ -92,8 +101,11 @@ Nenhuma URL mostra `.html`. O `.htaccess` redireciona `/pagina.html` para `/pagi
 ├── .htaccess                  HTTPS, URLs limpas, cache e cabeçalhos de segurança
 ├── robots.txt · sitemap.xml · site.webmanifest · humans.txt · llms.txt · favicon.ico
 │
+├── site_config.py             domínio, versão, GTM, telefone e flags de conteúdo (bloqueado no servidor)
 ├── build_pages.py             gera 404, legais, /redirect e o vCard     (bloqueado no servidor)
+├── build_lp.py                gera /lp/ e /thanks/                      (bloqueado no servidor)
 ├── tools/devserver.py         servidor local com URLs limpas           (bloqueado no servidor)
+├── tools/router.php           servidor local com PHP, para testar a LP (bloqueado no servidor)
 └── docs/                      imagens deste README                     (bloqueado no servidor)
 ```
 
@@ -107,7 +119,13 @@ O `.htaccess` devolve 404 para `docs/`, `tools/`, arquivos `.md`, `.py`, `.json`
 python tools/devserver.py
 ```
 
-Abra <http://127.0.0.1:8766>. Esse servidor imita o `.htaccess`: `/privacy-policy` serve `privacy-policy.html` e caminhos inexistentes devolvem o `404.html`.
+Para testar a LP com o envio real do formulário, use o servidor do PHP:
+
+```bash
+php -S 127.0.0.1:8770 -t . tools/router.php
+```
+
+Abra <http://127.0.0.1:8766> (ou a porta 8770 no caso do PHP). Esse servidor imita o `.htaccess`: `/privacy-policy` serve `privacy-policy.html` e caminhos inexistentes devolvem o `404.html`.
 
 ## Editando as páginas internas
 
@@ -117,7 +135,9 @@ Abra <http://127.0.0.1:8766>. Esse servidor imita o `.htaccess`: `/privacy-polic
 python build_pages.py
 ```
 
-Para mostrar o Facebook no cartão de visitas, preencha `FACEBOOK` no topo do script e gere de novo.
+A LP e a página de obrigado também são geradas: edite o `build_lp.py` e rode `python build_lp.py`.
+
+Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão `V`, ID do GTM, telefone, e-mail, `FACEBOOK` e as **flags de conteúdo** da LP (`licensed_insured`, `free_estimate`, `show_localities`) e `REVIEWS`. Só ligue uma flag depois que a MRR confirmar a informação. Depois de mudar o arquivo, rode os dois scripts.
 
 <br>
 
@@ -137,7 +157,7 @@ Para mostrar o Facebook no cartão de visitas, preencha `FACEBOOK` no topo do sc
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261211`. **A cada deploy, troque esse número** no `index.html` e no `build_pages.py` (constante `V`) para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261211.2`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
@@ -154,6 +174,43 @@ O `antispam.js` roda antes do envio:
 - **Tempo mínimo** de 4 segundos entre começar a preencher e enviar.
 - **Limite de links:** no máximo 1 URL nos campos de texto.
 - **Limite de envio:** 1 pedido por minuto por navegador.
+
+<br>
+
+## Landing page `/lp/` e leads
+
+O formulário da LP envia para `api/lead.php`, que:
+
+1. valida os campos no servidor (as mesmas regras da tela);
+2. descarta robôs em silêncio (campo isca e envio em menos de 3 segundos);
+3. limita 5 envios a cada 15 minutos por aparelho e ignora envios duplicados;
+4. grava o lead **fora do `public_html`** (`../mrr-private/leads/leads-AAAA-MM.jsonl`), com UTM, gclid, gbraid e wbraid;
+5. avisa por e-mail (e webhook, se configurado). Se o aviso falhar, o lead continua salvo e o envio é refeito depois.
+
+Só depois de o servidor confirmar, a página envia `generate_lead` ao dataLayer (com um `lead_id` opaco, sem dados pessoais) e abre `/thanks/`. Acesso direto ao `/thanks/` mostra um conteúdo neutro. A página também envia `form_start` e `phone_click`.
+
+### Configuração no servidor
+
+Crie `api/config.local.php` direto no servidor (ele fica fora do Git):
+
+```php
+<?php return [
+    'notify_to'  => ['mrrpaintingservices@gmail.com'],
+    'from_email' => 'no-reply@mrrpainting.escolats.com.br', // caixa que exista no domínio
+    'ip_salt'    => 'uma frase longa e aleatória',
+    // 'webhook_url' => 'https://hook.make.com/...', // opcional (CRM, Sheets)
+];
+```
+
+Depois, envie um lead de teste e confirme que o e-mail chegou (veja também o spam).
+
+### GTM
+
+O container `GTM-MBSLQ7XJ` está em todas as páginas. As tags de GA4 e Google Ads são criadas dentro do GTM, usando o evento `generate_lead` como conversão principal.
+
+### Ambiente de teste
+
+No domínio `escolats.com.br` o `.htaccess` envia `X-Robots-Tag: noindex, nofollow` em todas as páginas. No domínio definitivo, troque `SITE_URL`, ligue `PRODUCTION = True` no `site_config.py` (canonical) e rode os scripts.
 
 <br>
 

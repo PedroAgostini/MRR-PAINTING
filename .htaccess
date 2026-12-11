@@ -21,11 +21,11 @@ ErrorDocument 404 /404.html
 
   # Repo only folders and dotfiles (docs, tools, .git, .gitignore) are not part of the site
   RewriteRule (^|/)\.(?!well-known/) - [R=404,L]
-  RewriteRule ^(docs|tools)(/|$) - [R=404,L]
+  RewriteRule ^(docs|tools|__pycache__)(/|$) - [R=404,L]
 
-  # 3. /index and /index.html go to /
-  RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
-  RewriteRule ^index(\.html)?$ / [L,R=301]
+  # 3. /index, /index.html, /lp/index.html (any folder) go to the folder URL
+  RewriteCond %{THE_REQUEST} \s/+((?:[^\s?]*/)?)index(?:\.html)?[\s?] [NC]
+  RewriteRule ^ /%1 [L,R=301]
 
   # 4. Any /page.html goes to /page
   RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)\.html[\s?] [NC]
@@ -46,7 +46,7 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 # Keep internal files private (image provenance sidecars, docs, scripts, dotfiles)
-<FilesMatch "(\.json|\.md|\.py|\.sh|\.bak|\.log|\.gitignore)$">
+<FilesMatch "(\.json|\.jsonl|\.lock|\.md|\.py|\.pyc|\.sh|\.bak|\.log|\.gitignore)$">
   Require all denied
 </FilesMatch>
 <FilesMatch "^\.">
@@ -108,6 +108,11 @@ ErrorDocument 404 /404.html
   <FilesMatch "^redirect\.html$">
     Header set X-Robots-Tag "noindex, follow"
   </FilesMatch>
+
+  # Test environment: keep every page of the escolats.com.br staging host out of search results.
+  # Has no effect on the final domain.
+  SetEnvIfNoCase Host "escolats\.com\.br$" MRR_STAGING
+  Header always set X-Robots-Tag "noindex, nofollow" env=MRR_STAGING
 
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"

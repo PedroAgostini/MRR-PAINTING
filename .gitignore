@@ -6,3 +6,7 @@ desktop.ini
 .vscode/
 .env
 .env.*
+
+# Lead endpoint secrets and local storage
+api/config.local.php
+api/storage/

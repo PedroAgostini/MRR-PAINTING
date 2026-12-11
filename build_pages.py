@@ -2,18 +2,14 @@
 Usage: python build_pages.py   (writes next to this file, the repo root)"""
 import os, sys, json
 
-SITE = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
-D = 'https://mrrpainting.escolats.com.br'
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from site_config import SITE_URL as D, V, PHONE, PHONE_T, EMAIL, INSTA, GOOGLE, FACEBOOK, GTM_HEAD, GTM_BODY
+
+SITE = sys.argv[1] if len(sys.argv) > 1 else HERE
 HOST = D.replace('https://', '')
-V = '20261211'
 UPDATED = 'December 11, 2026'
-PHONE_T = '+17747460720'
-PHONE = '(774) 746-0720'
-EMAIL = 'mrrpaintingservices@gmail.com'
-INSTA = 'https://www.instagram.com/mrrpainting/'
-GOOGLE = 'https://share.google/KifPkr7HjXNF8S2WV'
-# Facebook page does not exist yet (brief: "a criar"). Paste the URL here and rebuild.
-FACEBOOK = ''
+# Facebook: set FACEBOOK in site_config.py and rebuild to show it on /redirect.
 
 SPRITE = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></symbol>
@@ -40,6 +36,7 @@ def head(title, desc, path, robots='index, follow', ld=None):
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
+{GTM_HEAD}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
@@ -162,13 +159,14 @@ MBAR = f'''<nav class="mbar" aria-label="Quick contact" data-mbar>
   <a class="is-primary" href="/#estimate">Free Estimate</a>
 </nav>'''
 
-SCRIPTS = f'<script src="/js/main.js?v={V}" defer></script>'
+SCRIPTS = f'<script src="/js/track.js?v={V}" defer></script>\n<script src="/js/main.js?v={V}" defer></script>'
 
 
 def page(path, title, desc, h1, lede, body, robots='index, follow', ld=True, actions=''):
     name = title.split(' | ')[0]
     return f'''{head(title, desc, path, robots, webpage_ld(path, name, desc) if ld else None)}
 <body>
+{GTM_BODY}
 <a class="skip" href="#main">Skip to content</a>
 
 {SPRITE}
@@ -222,12 +220,16 @@ PRIVACY = f'''    <div class="doc__body">
 
       <h2>Information Collected Automatically</h2>
       <p>Like every website, our hosting provider records basic technical data when you visit, such as your IP address, browser type, the pages requested and the date and time. These server logs keep the site running and secure.</p>
-      <p>This website does not use advertising cookies, analytics trackers or tracking pixels. Our fonts load from our own server. The estimate form stores one small value in your browser (the time of your last request) so it can block repeat spam. That value never leaves your device.</p>
+      <p>We use Google Tag Manager to load Google Analytics and Google Ads measurement on this site. These tools may set cookies and collect details such as the pages you visit, your device and browser, your approximate location and whether you reached us from an ad. We use this to learn which pages and ads bring people to us. We never send your name, phone number, email address, ZIP code or project details to these tools.</p>
+      <p>When you arrive from an ad or a tagged link, the site keeps the campaign details for your visit (such as the source, the campaign name and the ad click ID) and sends them with your estimate request, so we know how you found us. Our fonts load from our own server. The estimate forms also keep small values in your browser to prevent repeat submissions and spam.</p>
+      <p>You can block or delete cookies in your browser settings. You can also opt out of Google Analytics with Google&rsquo;s Analytics Opt-out Browser Add-on.</p>
 
       <h2>Third Party Services</h2>
       <p>A few parts of the site rely on outside providers, each with its own privacy policy:</p>
       <ul>
-        <li><strong>Web3Forms</strong> delivers estimate requests from the form to our inbox.</li>
+        <li><strong>Our website server</strong> receives the estimate requests sent from our service pages, keeps them securely and emails them to our team.</li>
+        <li><strong>Web3Forms</strong> delivers estimate requests from the form on our home page to our inbox.</li>
+        <li><strong>Google Tag Manager, Google Analytics and Google Ads</strong> measure visits and ad results.</li>
         <li><strong>Google Maps</strong> shows our service area in the contact section. Google may collect your IP address and set cookies when the map loads.</li>
         <li><strong>Gmail</strong> hosts our business email.</li>
         <li><strong>Hostinger</strong> hosts this website.</li>
@@ -353,6 +355,7 @@ else:
 card_desc = 'Contact card for MRR Painting Services. Call, text, email, follow on Instagram or save our contact in one tap.'
 card = f'''{head('MRR Painting Services | Contact Card', card_desc, '/redirect', 'noindex, follow')}
 <body class="cardpage">
+{GTM_BODY}
 
 {SPRITE}
 

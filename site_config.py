@@ -1,0 +1,50 @@
+"""Shared business data, tracking IDs and content flags for every page generator.
+Change a value here, then run: python build_pages.py && python build_lp.py
+(index.html is hand written: keep its phone, email, GTM ID and ?v= in step with this file.)"""
+
+# Current host. mrrpainting.escolats.com.br is the TEST environment (the server sends noindex there).
+SITE_URL = 'https://mrrpainting.escolats.com.br'
+# Set True only when the site runs on the final domain: adds canonical tags to the landing page.
+PRODUCTION = False
+
+# Cache busting for CSS and JS. Change on every deploy.
+V = '20261211.2'
+
+# Google Tag Manager container (confirmed by the media manager). GA4 and Ads tags live inside GTM.
+GTM_ID = 'GTM-MBSLQ7XJ'
+
+# Business data
+PHONE = '(774) 746-0720'
+PHONE_T = '+17747460720'
+EMAIL = 'mrrpaintingservices@gmail.com'
+BASE_CITY = 'South Yarmouth, MA'
+INSTA = 'https://www.instagram.com/mrrpainting/'
+GOOGLE = 'https://share.google/KifPkr7HjXNF8S2WV'
+FACEBOOK = ''  # the page does not exist yet
+
+# Content flags: anything False stays off the landing page until the client confirms it.
+FLAGS = {
+    'licensed_insured': False,   # show "Licensed & Insured" only after the documents are checked
+    'free_estimate': False,      # switch every CTA to "Free" only if the client approves it
+    'show_localities': False,    # publish the town list only after the client confirms it
+}
+
+# Launch towns from the brief. Shown only when FLAGS['show_localities'] is True.
+LOCALITIES = ['South Yarmouth', 'West Yarmouth', 'Yarmouth Port', 'South Dennis', 'Dennis Port', 'Hyannis']
+
+# Verified Google reviews, copied word for word with the author as published. Empty = section hidden.
+# Example: {'text': '...', 'author': 'First L.', 'rating': 5, 'source': 'Google'}
+REVIEWS = []
+
+GTM_HEAD = f'''<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){{w[l]=w[l]||[];w[l].push({{'gtm.start':
+new Date().getTime(),event:'gtm.js'}});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+}})(window,document,'script','dataLayer','{GTM_ID}');</script>
+<!-- End Google Tag Manager -->'''
+
+GTM_BODY = f'''<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->'''
