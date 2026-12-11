@@ -75,9 +75,9 @@
 /* Services */
 .svcgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .svccard { display: flex; flex-direction: column; gap: 12px; padding: clamp(24px, 2.6vw, 34px); border-radius: 12px; background: var(--fog); }
-.svccard__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: var(--paper); color: var(--blue); margin-bottom: 8px; box-shadow: inset 0 0 0 1px var(--line); }
-.svccard__icon svg { width: 26px; height: 26px; }
-.svccard h3 { font-size: clamp(1.1875rem, 1.05rem + .45vw, 1.375rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.svccard__icon { flex: none; display: inline-flex; color: var(--blue); }
+.svccard__icon svg { width: 28px; height: 28px; }
+.svccard h3 { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-size: clamp(1.1875rem, 1.05rem + .45vw, 1.375rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .svccard p { color: var(--muted); }
 @media (max-width: 960px) { .svcgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .svcgrid { grid-template-columns: minmax(0, 1fr); } }
@@ -120,9 +120,9 @@
 .towns li { padding: 8px 14px; border-radius: 999px; background: var(--fog); font-weight: 500; font-size: .9375rem; }
 .areacard { background: var(--navy); color: var(--on-dark); border-radius: 12px; padding: clamp(26px, 3vw, 40px); display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; isolation: isolate; }
 .areacard .watermark { z-index: -1; width: 420px; right: -30%; top: -30%; opacity: .08; }
-.areacard__pin { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 10px; background: var(--signal-deep); }
-.areacard__pin svg { width: 26px; height: 26px; }
-.areacard h3 { font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.areacard__pin { flex: none; display: inline-flex; color: #9CC2FF; }
+.areacard__pin svg { width: 28px; height: 28px; }
+.areacard h3 { display: flex; align-items: center; gap: 12px; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
 .areacard p { color: var(--on-dark-muted); }
 .areacard .btn { margin-top: 8px; align-self: flex-start; }
 @media (max-width: 900px) { .area { grid-template-columns: minmax(0, 1fr); } }

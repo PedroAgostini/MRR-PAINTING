@@ -175,8 +175,7 @@ FOOTER = f'''<footer class="frame">
 
 def svc(icon_name, title, text):
     return f'''        <li class="svccard">
-          <span class="svccard__icon">{icon(icon_name)}</span>
-          <h3>{title}</h3>
+          <h3><span class="svccard__icon">{icon(icon_name)}</span>{title}</h3>
           <p>{text}</p>
         </li>'''
 
@@ -387,8 +386,7 @@ lp = f'''{head('Interior House Painting in Cape Cod, MA | MRR Painting',
           </div>
           <div class="areacard">
             {WATERMARK}
-            <span class="areacard__pin">{icon('pin')}</span>
-            <h3>Not Sure If We Serve Your Area?</h3>
+            <h3><span class="areacard__pin">{icon('pin')}</span>Not Sure If We Serve Your Area?</h3>
             <p>Send us your ZIP code and we’ll confirm availability. Own a seasonal home and live elsewhere? Tell us about access and timing, and we’ll discuss how to coordinate the work.</p>
             {btn('Tell Us About Your Project', '#estimate-bottom', 'light', ' data-to-form')}
           </div>
