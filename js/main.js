@@ -270,6 +270,14 @@
       } else {
         input.focus();
       }
+      /* The card can sit right at the bottom edge of the screen: bring the answer into view */
+      var last = next && !next.hidden ? next : msg;
+      requestAnimationFrame(function () {
+        var box = last.getBoundingClientRect();
+        if (box.bottom > window.innerHeight - 8 || box.top < 0) {
+          last.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+        }
+      });
     });
   });
 

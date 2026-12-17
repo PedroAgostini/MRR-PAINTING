@@ -159,7 +159,7 @@ Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão 
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261217.4`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261217.5`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
