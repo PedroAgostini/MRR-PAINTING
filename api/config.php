@@ -6,7 +6,8 @@
  *   <?php return [
  *     'notify_to'   => ['mrrpaintingservices@gmail.com'],
  *     'from_email'  => 'no-reply@yourdomain.com',
- *     'webhook_url' => 'https://hook.example.com/...',
+ *     'webhook_url'     => 'https://crm.example.com/hooks/leads/SECRET',
+ *     'webhook_form_id' => 'form01',
  *     'ip_salt'     => 'a long random string',
  *     'google_places_key' => 'AIza...',   // Google reviews on the home page (optional)
  *   ];
@@ -14,7 +15,11 @@
 declare(strict_types=1);
 
 $cfg = [
-    // Who receives the lead notification email.
+    // Email to the company is sent by Web3Forms from the browser (keys in the pages).
+    // Turn this on only to also send a copy with PHP mail() from the server.
+    'php_email'        => false,
+    'site_name'        => 'mrrpainting.com',
+    // Who receives the PHP mail() copy.
     'notify_to'        => ['mrrpaintingservices@gmail.com'],
     // Sender. Use a mailbox that exists on the hosting domain so Gmail accepts it.
     'from_email'       => 'no-reply@mrrpainting.com',
@@ -22,6 +27,8 @@ $cfg = [
     // Optional: POST every new lead as JSON to a CRM, Make or Google Sheets webhook.
     'webhook_url'      => '',
     'webhook_secret'   => '',
+    // Sent as form_id in the webhook payload (the id the CRM knows this site by).
+    'webhook_form_id'  => '',
     // Where leads are stored. Empty = automatic (outside public_html when possible).
     'storage_dir'      => '',
     // Anti spam.

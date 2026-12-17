@@ -17,6 +17,6 @@ Language: English (US)
 Standards: HTML5, CSS3, WCAG 2.2 AA, Schema.org
 Components: Vanilla JavaScript, no frameworks
 Fonts: Hanken Grotesk, Instrument Serif, Geist Mono (self hosted)
-Forms: Web3Forms (home), own PHP lead endpoint (/lp/)
+Forms: Web3Forms (email) and own PHP lead endpoint (CRM webhook)
 Reviews: Google Business Profile
 Hosting: Hostinger

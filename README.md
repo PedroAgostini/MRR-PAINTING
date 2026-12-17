@@ -159,16 +159,24 @@ Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão 
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261217.3`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261217.4`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
-## Formulário
+## Formulários e leads
 
-O envio usa o [Web3Forms](https://web3forms.com), sem backend. Os pedidos chegam no e-mail da empresa.
+Os dois formulários (home e LP) entregam cada pedido por dois caminhos:
+
+| Caminho | O que faz | Onde configura |
+|---|---|---|
+| **Web3Forms** | manda o pedido por e-mail para a empresa | chave da home no `index.html`, chave da LP em `WEB3FORMS_LP` no `site_config.py` |
+| **`api/lead.php`** | valida, grava o lead e envia ao CRM (webhook) | `api/config.local.php`, só no servidor |
+
+- **Home:** o navegador envia para os dois ao mesmo tempo. Basta um dar certo para o pedido contar como enviado.
+- **LP:** o `lead.php` valida primeiro. Se o lead é novo, o navegador manda a cópia por e-mail pelo Web3Forms e abre `/thanks/`. Se o servidor estiver fora do ar, o Web3Forms leva o pedido sozinho.
 
 > [!IMPORTANT]
-> Antes de publicar, substitua `YOUR_WEB3FORMS_ACCESS_KEY` no `index.html` pela chave gerada no Web3Forms. Sem ela o formulário não envia.
+> A URL do webhook tem um token secreto. Ela **nunca** entra no Git (o repositório é público), só no `api/config.local.php` do servidor. As chaves do Web3Forms são públicas por natureza. No painel do Web3Forms, restrinja cada chave ao domínio `mrrpainting.com`.
 
 O `antispam.js` roda antes do envio:
 
@@ -187,24 +195,47 @@ O formulário da LP tem duas etapas: **1. projeto** (serviço, prazo e ZIP) e **
 2. descarta robôs em silêncio (campo isca e envio em menos de 3 segundos);
 3. limita 5 envios a cada 15 minutos por aparelho e ignora envios duplicados;
 4. grava o lead **fora do `public_html`** (`../mrr-private/leads/leads-AAAA-MM.jsonl`), com UTM, gclid, gbraid e wbraid;
-5. avisa por e-mail (e webhook, se configurado). Se o aviso falhar, o lead continua salvo e o envio é refeito depois.
+5. envia ao CRM pelo webhook. Se o envio falhar, o lead continua salvo e o envio é refeito depois.
 
 Só depois de o servidor confirmar, a página envia `generate_lead` ao dataLayer (com um `lead_id` opaco, sem dados pessoais) e abre `/thanks/`. Acesso direto ao `/thanks/` mostra um conteúdo neutro. A página também envia `form_start`, `form_step` (quando a pessoa passa para a etapa 2) e `phone_click`.
 
 ### Configuração no servidor
 
-Crie `api/config.local.php` direto no servidor (ele fica fora do Git):
+Crie `api/config.local.php` direto no servidor, pelo Gerenciador de Arquivos do hPanel (ele fica fora do Git):
 
 ```php
 <?php return [
-    'notify_to'  => ['mrrpaintingservices@gmail.com'],
-    'from_email' => 'no-reply@mrrpainting.com', // caixa que exista no domínio
-    'ip_salt'    => 'uma frase longa e aleatória',
-    // 'webhook_url' => 'https://hook.make.com/...', // opcional (CRM, Sheets)
+    'webhook_url'     => 'https://…/hooks/leads/TOKEN', // CRM (IronWarden)
+    'webhook_form_id' => 'form01',
+    'ip_salt'         => 'uma frase longa e aleatória',
+    'notify_to'       => ['mrrpaintingservices@gmail.com'],
+    // 'php_email'    => true, // cópia extra por PHP mail() (pede uma caixa no domínio em from_email)
 ];
 ```
 
-Depois, envie um lead de teste e confirme que o e-mail chegou (veja também o spam).
+### Webhook do CRM
+
+Cada lead novo vai por `POST` com JSON (`Content-Type: application/json`). Se o CRM falhar, o lead continua salvo e o envio é refeito depois.
+
+```json
+{
+  "form_id": "form01",
+  "form_placement": "home_estimate | interior_painting_hero | interior_painting_bottom",
+  "lead_id": "L261217-7e9fda41f2",
+  "created_at": "2026-12-17T07:22:37-05:00",
+  "site": "mrrpainting.com",
+  "page": "/",
+  "name": "…", "phone": "(774) 555-0123", "phone_e164": "+17745550123", "email": "…",
+  "zip_code": "02664", "zip_in_service_area": true,
+  "service": "Interior painting, Cabinets and doors",
+  "timeline": "Within 1 to 3 months",
+  "contact_preference": "Text",
+  "message": "…",
+  "utm_source": "google", "gclid": "…"
+}
+```
+
+Os campos de UTM, `gclid`, `gbraid`, `wbraid`, `landing_page` e `referrer_host` só aparecem quando existem. Com `webhook_secret` no config, o envio leva o cabeçalho `X-MRR-Signature` (HMAC SHA-256 do corpo).
 
 ### Reviews do Google na home
 

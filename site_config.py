@@ -8,7 +8,7 @@ SITE_URL = 'https://mrrpainting.com'
 PRODUCTION = True
 
 # Cache busting for CSS and JS. Change on every deploy.
-V = '20261217.3'
+V = '20261217.4'
 
 # Google Tag Manager container (confirmed by the media manager). GA4 and Ads tags live inside GTM.
 GTM_ID = 'GTM-MBSLQ7XJ'
@@ -48,3 +48,8 @@ GTM_BODY = f'''<!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM_ID}"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->'''
+
+# Web3Forms access key for the /lp/ forms (public by design, it only sends email to the
+# address set in the Web3Forms dashboard). The CRM webhook is NOT here: it lives in
+# api/config.local.php on the server, because this repository is public.
+WEB3FORMS_LP = '68719d45-1376-461f-aa7f-162e8da29904'

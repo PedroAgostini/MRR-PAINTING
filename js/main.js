@@ -455,19 +455,16 @@
   }
 
   back.addEventListener('click', function () { if (current > 1) show(current - 1); });
+  form.addEventListener('focusin', function startOnce() {
+    form.removeEventListener('focusin', startOnce);
+    (window.dataLayer = window.dataLayer || []).push({ event: 'form_start', form_id: 'home_estimate', page_type: 'home' });
+  });
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     status.hidden = true;
     if (!validate(current)) return;
     if (current < total) { show(current + 1); return; }
-
-    var key = field('access_key').value;
-    if (!key || key.indexOf('YOUR_') === 0) {
-      status.textContent = 'Online requests are not switched on yet. Call or text ' + PHONE + ' and we will set up your estimate right away.';
-      status.hidden = false;
-      return;
-    }
 
     var spam = window.MRRAntispam ? window.MRRAntispam.check(form) : { ok: true };
     if (!spam.ok) {
@@ -482,17 +479,53 @@
       return;
     }
 
-    var data = new FormData(form);
-    data.set('services', Array.prototype.map.call(form.querySelectorAll('input[name="services"]:checked'), function (c) { return c.value; }).join(', '));
+    /* Two deliveries at once: Web3Forms emails the company, /api/lead.php saves the lead and
+       sends it to the CRM. The request counts as sent when either one gets through. */
+    var services = Array.prototype.map.call(form.querySelectorAll('input[name="services"]:checked'), function (c) { return c.value; }).join(', ');
+    var checked = function (name) { var c = form.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : ''; };
+    var key = field('access_key').value;
+    var sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + '-' + Math.random().toString(16).slice(2, 10);
+
+    var mail = new FormData(form);
+    mail.set('services', services);
+    var toMail = (key && key.indexOf('YOUR_') !== 0)
+      ? fetch(form.action, { method: 'POST', body: mail, headers: { Accept: 'application/json' } })
+          .then(function (res) { return res.json().then(function (j) { return res.ok && j.success !== false; }); })
+          .catch(function () { return false; })
+      : Promise.resolve(false);
+
+    var lead = new FormData();
+    var put = function (k, v) { lead.append(k, v == null ? '' : String(v)); };
+    put('form_id', 'home_estimate');
+    put('page', location.pathname);
+    put('submission_id', sid);
+    put('full_name', field('name').value.trim());
+    put('phone', field('phone').value);
+    put('email', field('email').value.trim());
+    put('zip_code', field('zip').value);
+    put('services', services);
+    put('timeline', checked('timeline'));
+    put('contact_pref', checked('contact_pref'));
+    put('project_details', field('details').value.trim());
+    put('company_website', '');
+    var attr = window.MRRTrack ? window.MRRTrack.attribution() : {};
+    Object.keys(attr || {}).forEach(function (k) { put(k, String(attr[k]).slice(0, 200)); });
+    var toApi = fetch('/api/lead.php', { method: 'POST', body: lead, headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok && !!j.ok, data: j }; }); })
+      .catch(function () { return { ok: false, data: {} }; });
+
     nextBtn.disabled = true;
     nextBtn.classList.add('is-loading');
     nextLabel.textContent = 'Sending';
 
-    fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-      .then(function (res) { return res.json().then(function (j) { return res.ok && j.success !== false; }); })
-      .then(function (ok) {
-        if (!ok) throw new Error('send failed');
+    Promise.all([toMail, toApi])
+      .then(function (r) {
+        var mailed = r[0], saved = r[1];
+        if (!mailed && !saved.ok) throw new Error('send failed');
         if (window.MRRAntispam) window.MRRAntispam.sent();
+        if (saved.ok && saved.data.track && saved.data.lead_id) {
+          (window.dataLayer = window.dataLayer || []).push({ event: 'generate_lead', lead_id: saved.data.lead_id, form_id: 'home_estimate', service: services, page_type: 'home' });
+        }
         form.hidden = true;
         if (progress) progress.hidden = true;
         done.hidden = false;

@@ -2,6 +2,10 @@
 /**
  * MRR Painting Services: lead endpoint (POST /api/lead.php)
  *
+ * Serves both forms: the landing page (/lp/) and the home page estimate form (form_id home_estimate).
+ * Email to the company goes through Web3Forms from the browser; this endpoint saves the lead and
+ * sends it to the CRM webhook (secret URL kept on the server). PHP mail() is optional (php_email).
+ *
  * Flow: validate on the server, save the lead, notify (email and optional webhook),
  * then answer. A lead is never lost after it is saved: failed notifications go to a
  * retry queue that runs on the next requests. Answers JSON when the request asks for it,
@@ -35,6 +39,10 @@ const TIMELINES = [
     'one_three'  => 'Within 1 to 3 Months',
     'planning'   => 'Just Planning / Not Sure Yet',
 ];
+// Home page form: values exactly as the checkboxes and radios send them.
+const HOME_SERVICES = ['Interior painting', 'Exterior painting and power washing', 'Cabinets and doors', 'Walls and ceilings', 'Stairs and spray finishes', 'Commercial painting'];
+const HOME_TIMELINES = ['As soon as possible', 'Within 1 to 3 months', 'Before the season starts', 'Just planning'];
+const HOME_CONTACT = ['Text', 'Call'];
 const ATTR_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'landing_page', 'referrer_host'];
 
 $wantsJson = str_contains(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
@@ -171,10 +179,11 @@ function send_email(array $cfg, array $lead): bool
         '',
         'Name: ' . $lead['full_name'],
         'Phone: ' . format_phone($lead['phone']),
-        'Email: ' . $lead['email'],
+        'Email: ' . ($lead['email'] !== '' ? $lead['email'] : '(not given)'),
         'ZIP: ' . $lead['zip_code'] . ($lead['zip_in_list'] ? ' (in our ZIP list)' : ' (NOT in our ZIP list, please review)'),
-        'Service: ' . SERVICES[$lead['service']],
-        'Start: ' . TIMELINES[$lead['timeline']],
+        'Service: ' . ($lead['service_label'] ?? $lead['service']),
+        'Start: ' . ($lead['timeline_label'] ?? $lead['timeline']),
+        'Contact by: ' . (($lead['contact_pref'] ?? '') !== '' ? ($lead['contact_pref'] ?? '') : 'any'),
         '',
         'Project details:',
         $lead['project_details'] !== '' ? $lead['project_details'] : '(none)',
@@ -189,7 +198,7 @@ function send_email(array $cfg, array $lead): bool
     ]);
     $headers = [
         'From: ' . one_line($cfg['from_name']) . ($from ? ' <' . $from . '>' : ''),
-        'Reply-To: ' . one_line($lead['email']),
+        'Reply-To: ' . one_line($lead['email'] !== '' ? $lead['email'] : (string)$cfg['notify_to'][0]),
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: 8bit',
@@ -213,10 +222,27 @@ function send_webhook(array $cfg, array $lead): bool
     if (!function_exists('curl_init')) {
         return false;
     }
-    $payload = json_encode($lead + [
-        'service_label'  => SERVICES[$lead['service']],
-        'timeline_label' => TIMELINES[$lead['timeline']],
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    // Flat payload for the CRM. form_id is the id the CRM knows this site by (webhook_form_id);
+    // form_placement says which form on the site sent it.
+    $attr = (array)($lead['attribution'] ?? []);
+    $payload = json_encode([
+        'form_id'            => trim((string)$cfg['webhook_form_id']) !== '' ? (string)$cfg['webhook_form_id'] : $lead['form_id'],
+        'form_placement'     => $lead['form_id'],
+        'lead_id'            => $lead['lead_id'],
+        'created_at'         => $lead['created_at'],
+        'site'               => (string)$cfg['site_name'],
+        'page'               => $lead['page'],
+        'name'               => $lead['full_name'],
+        'phone'              => format_phone($lead['phone']),
+        'phone_e164'         => $lead['phone'],
+        'email'              => $lead['email'],
+        'zip_code'           => $lead['zip_code'],
+        'zip_in_service_area'=> $lead['zip_in_list'],
+        'service'            => ($lead['service_label'] ?? $lead['service']),
+        'timeline'           => ($lead['timeline_label'] ?? $lead['timeline']),
+        'contact_preference' => ($lead['contact_pref'] ?? ''),
+        'message'            => $lead['project_details'],
+    ] + array_intersect_key($attr, array_flip(ATTR_KEYS)), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     $headers = ['Content-Type: application/json'];
     if ($cfg['webhook_secret'] !== '') {
         $headers[] = 'X-MRR-Signature: sha256=' . hash_hmac('sha256', $payload, (string)$cfg['webhook_secret']);
@@ -364,6 +390,7 @@ if ($limited) {
 /* ---------- validation ---------- */
 
 $errors = [];
+$isHome = ($in['form_id'] ?? '') === 'home_estimate';
 
 $name = clean((string)($in['full_name'] ?? ''), 100);
 if (mb_strlen($name) < 2 || !preg_match('/\p{L}/u', $name) || preg_match('~https?://|www\.~i', $name)) {
@@ -380,7 +407,7 @@ if (!preg_match('/^[2-9]\d{2}[2-9]\d{6}$/', $digits)) {
 $phone = '+1' . $digits;
 
 $email = clean((string)($in['email'] ?? ''), 254);
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if (($email !== '' || !$isHome) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $errors['email'] = 'Please enter a valid email address.';
 }
 
@@ -389,14 +416,32 @@ if (!preg_match('/^\d{5}$/', $zip)) {
     $errors['zip_code'] = 'Please enter a valid 5-digit ZIP code.';
 }
 
-$service = (string)($in['service'] ?? '');
-if (!isset(SERVICES[$service])) {
-    $errors['service'] = 'Please select a service.';
-}
-
-$timeline = (string)($in['timeline'] ?? '');
-if (!isset(TIMELINES[$timeline])) {
-    $errors['timeline'] = 'Please select a timeframe.';
+$contactPref = '';
+if ($isHome) {
+    // Home form: one or more services (comma separated), plain-language timeline, contact preference.
+    $picked = array_values(array_unique(array_filter(array_map('trim', explode(',', (string)($in['services'] ?? ''))))));
+    if (!$picked || array_diff($picked, HOME_SERVICES)) {
+        $errors['services'] = 'Pick at least one service so we know what to look at.';
+    }
+    $service = 'home';
+    $serviceLabel = implode(', ', $picked);
+    $timeline = (string)($in['timeline'] ?? '');
+    if (!in_array($timeline, HOME_TIMELINES, true)) {
+        $errors['timeline'] = 'Please select a timeframe.';
+    }
+    $timelineLabel = $timeline;
+    $contactPref = in_array($in['contact_pref'] ?? '', HOME_CONTACT, true) ? (string)$in['contact_pref'] : '';
+} else {
+    $service = (string)($in['service'] ?? '');
+    if (!isset(SERVICES[$service])) {
+        $errors['service'] = 'Please select a service.';
+    }
+    $timeline = (string)($in['timeline'] ?? '');
+    if (!isset(TIMELINES[$timeline])) {
+        $errors['timeline'] = 'Please select a timeframe.';
+    }
+    $serviceLabel = SERVICES[$service] ?? '';
+    $timelineLabel = TIMELINES[$timeline] ?? '';
 }
 
 $details = clean((string)($in['project_details'] ?? ''), 2000);
@@ -426,7 +471,7 @@ $submissionId = preg_match('/^[a-f0-9-]{16,64}$/i', (string)($in['submission_id'
 
 /* ---------- duplicates: same submission or same request within 10 minutes ---------- */
 
-$fingerprint = hash('sha256', strtolower($email) . '|' . $phone . '|' . $service . '|' . $zip);
+$fingerprint = hash('sha256', strtolower($email) . '|' . $phone . '|' . $serviceLabel . '|' . $zip);
 $dupe = json_update($dir . '/recent.json', function (array &$recent) use ($submissionId, $fingerprint) {
     $now = time();
     foreach ($recent as $k => $row) {
@@ -459,7 +504,10 @@ $lead = [
     'zip_code'        => $zip,
     'zip_in_list'     => isset(service_zips()[$zip]),
     'service'         => $service,
+    'service_label'   => $serviceLabel,
     'timeline'        => $timeline,
+    'timeline_label'  => $timelineLabel,
+    'contact_pref'    => $contactPref,
     'project_details' => $details,
     'form_id'         => $formId,
     'page'            => $page,
@@ -481,7 +529,7 @@ json_update($dir . '/recent.json', function (array &$recent) use ($submissionId,
 
 /* ---------- notify (a failure here never loses the lead) ---------- */
 
-$channels = ['email'];
+$channels = !empty($cfg['php_email']) ? ['email'] : [];
 if (trim((string)$cfg['webhook_url']) !== '') {
     $channels[] = 'webhook';
 }

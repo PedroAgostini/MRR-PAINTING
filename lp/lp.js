@@ -1,6 +1,8 @@
 /* MRR Painting Services: landing page behavior.
-   Forms post to /api/lead.php. A conversion (generate_lead) is pushed once, only after the
-   server confirms the lead was saved, then the visitor goes to /thanks/. No personal data
+   Forms post to /api/lead.php, which saves the lead and sends it to the CRM. A new lead is
+   also emailed to the company through Web3Forms (key in data-w3f). If our server cannot be
+   reached, Web3Forms alone carries the request. A conversion (generate_lead) is pushed once,
+   only after a delivery is confirmed, then the visitor goes to /thanks/. No personal data
    ever goes to the dataLayer. */
 (function () {
   'use strict';
@@ -18,6 +20,7 @@
   var track = window.MRRTrack || { attribution: function () { return {}; }, push: function (o) { (window.dataLayer = window.dataLayer || []).push(o); } };
   var PAGE_TYPE = document.body.getAttribute('data-page-type') || 'service_landing_page';
   var THANKS = '/thanks/';
+  var W3F = 'https://api.web3forms.com/submit';
 
   /* CTAs that point at a form: scroll there and put the cursor in the first field */
   document.querySelectorAll('a[data-to-form]').forEach(function (a) {
@@ -211,6 +214,67 @@
       live.textContent = status.textContent;
     }
 
+    /* Readable copy of the request for the company inbox (Web3Forms) */
+    function chosen(name) {
+      var el = field(name);
+      if (!el) return '';
+      return el.tagName === 'SELECT' && el.selectedIndex > 0 ? el.options[el.selectedIndex].text : el.value;
+    }
+    function mail(leadId) {
+      var key = form.getAttribute('data-w3f');
+      if (!key) return Promise.resolve(false);
+      var fd = new FormData();
+      fd.append('access_key', key);
+      fd.append('subject', 'New estimate request from mrrpainting.com (landing page)');
+      fd.append('from_name', 'MRR Painting Website');
+      fd.append('form_id', 'form01');
+      fd.append('name', field('full_name').value.trim());
+      fd.append('phone', field('phone').value.trim());
+      fd.append('email', field('email').value.trim());
+      fd.append('zip', field('zip_code').value.trim());
+      fd.append('service', chosen('service'));
+      fd.append('timeline', chosen('timeline'));
+      fd.append('message', field('project_details').value.trim() || '(none)');
+      fd.append('page', location.pathname);
+      fd.append('lead_id', leadId);
+      return fetch(W3F, { method: 'POST', body: fd, headers: { Accept: 'application/json' }, keepalive: true })
+        .then(function (res) { return res.json().then(function (j) { return res.ok && j.success !== false; }); })
+        .catch(function () { return false; });
+    }
+    /* Conversion, then /thanks/ once the email copy and the tag have had their moment (max 2.5 s) */
+    function finish(leadId, mailing) {
+      var gone = false;
+      var go = function () {
+        if (gone) return; gone = true;
+        try { sessionStorage.setItem('mrr_thanks', '1'); } catch (err) {}
+        location.assign(THANKS);
+      };
+      var waits = [mailing];
+      if (leadId) {
+        waits.push(new Promise(function (done) {
+          track.push({
+            event: 'generate_lead',
+            lead_id: leadId,
+            form_id: formId,
+            service: field('service').value,
+            page_type: PAGE_TYPE,
+            eventCallback: done,
+            eventTimeout: 1500
+          });
+        }));
+      }
+      Promise.all(waits).then(go, go);
+      setTimeout(go, 2500);
+    }
+    /* Our server is down or unreachable: let Web3Forms carry the request on its own */
+    function fallback() {
+      var sid = hidden('submission_id').value || String(Date.now());
+      mail('W-' + sid).then(function (ok) {
+        if (ok) finish('W-' + sid, Promise.resolve());
+        else fail('');
+      });
+    }
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (sending) return;
@@ -240,25 +304,10 @@
       }).then(function (r) {
         var data = r.data || {};
         if (r.res.ok && data.ok) {
-          var gone = false;
-          var go = function () {
-            if (gone) return; gone = true;
-            try { sessionStorage.setItem('mrr_thanks', '1'); } catch (err) {}
-            location.assign(THANKS);
-          };
           if (data.track && data.lead_id) {
-            track.push({
-              event: 'generate_lead',
-              lead_id: data.lead_id,
-              form_id: formId,
-              service: field('service').value,
-              page_type: PAGE_TYPE,
-              eventCallback: go,
-              eventTimeout: 1500
-            });
-            setTimeout(go, 1800);
+            finish(data.lead_id, mail(data.lead_id));
           } else {
-            go();
+            finish(null, Promise.resolve());
           }
           return;
         }
@@ -274,8 +323,9 @@
           if (first) first.focus();
           return;
         }
-        fail(r.res.status === 429 && data.message ? data.message : '');
-      }).catch(function () { fail(''); });
+        if (r.res.status === 429 && data.message) { fail(data.message); return; }
+        fallback();
+      }).catch(fallback);
     });
 
     /* Coming back with the browser Back button: make the form usable again, never resend */

@@ -6,7 +6,7 @@ import os, sys, html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from site_config import (SITE_URL, PRODUCTION, V, GTM_HEAD, GTM_BODY, PHONE, PHONE_T, EMAIL,
+from site_config import (SITE_URL, PRODUCTION, V, WEB3FORMS_LP, GTM_HEAD, GTM_BODY, PHONE, PHONE_T, EMAIL,
                          BASE_CITY, FLAGS, LOCALITIES, REVIEWS)
 
 e = html.escape
@@ -131,7 +131,7 @@ def lead_form(p, form_id, anchor, title, intro):
     hidden = ''.join(f'<input type="hidden" name="{h}" value="">' for h in HIDDEN)
     details = (f'<textarea id="{p}-project_details" name="project_details" rows="2" maxlength="2000" '
                f'aria-describedby="{p}-project_details-err"></textarea>')
-    return f'''      <form class="lpform" id="{anchor}" action="/api/lead.php" method="post" novalidate data-lead-form data-form-id="{form_id}" aria-labelledby="{p}-title">
+    return f'''      <form class="lpform" id="{anchor}" action="/api/lead.php" method="post" novalidate data-lead-form data-form-id="{form_id}" data-w3f="{WEB3FORMS_LP}" aria-labelledby="{p}-title">
         <h2 class="lpform__title" id="{p}-title">{title}</h2>
         <p class="lpform__intro">{intro}</p>
         <div class="lpform__progress" data-progress hidden>
