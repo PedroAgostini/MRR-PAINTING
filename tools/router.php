@@ -10,7 +10,7 @@ $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
 if (preg_match('#(^|/)\.|^/(docs|tools)(/|$)|\.(json|jsonl|md|py|sh|log)$#', $path)) {
     return notFound($root);
 }
-if (preg_match('#^/api/(?!lead\.php$)#', $path)) {
+if (preg_match('#^/api/(?!(lead|reviews)\.php$)#', $path)) {
     return notFound($root);
 }
 if ($path === '/404' || $path === '/404.html') {

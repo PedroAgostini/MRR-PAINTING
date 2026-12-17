@@ -8,6 +8,7 @@
  *     'from_email'  => 'no-reply@yourdomain.com',
  *     'webhook_url' => 'https://hook.example.com/...',
  *     'ip_salt'     => 'a long random string',
+ *     'google_places_key' => 'AIza...',   // Google reviews on the home page (optional)
  *   ];
  */
 declare(strict_types=1);
@@ -36,6 +37,12 @@ $cfg = [
     // Notification retries when email or webhook fails after the lead is saved.
     'retry_max'        => 6,
     'retry_after'      => 300,    // seconds between attempts
+    // Google reviews (api/reviews.php). Without a key the page links to Google instead.
+    'google_places_key'  => '',     // Places API (New) key, restricted to this server
+    'google_place_id'    => '',     // optional, found by the query below when empty
+    'google_place_query' => 'MRR Painting Services, South Yarmouth, MA',
+    'reviews_cache_ttl'  => 43200,  // seconds between Google calls (12 h)
+    'reviews_min_stars'  => 4,      // reviews below this are not shown as cards (the rating still counts all)
 ];
 
 $local = __DIR__ . '/config.local.php';

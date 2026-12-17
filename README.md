@@ -50,6 +50,7 @@ Não há framework, build nem dependências. São arquivos estáticos prontos pa
 | **SEO** | JSON-LD `HousePainter` + `FAQPage` + `BreadcrumbList`, sitemap com imagens, URLs limpas, `llms.txt` |
 | **Performance** | Fontes self hosted, imagens WebP com `srcset`, zero JavaScript de terceiros, cache longo com versionamento |
 | **Acessibilidade** | Skip link, foco visível, alvos de toque de 44px+, `prefers-reduced-motion`, `prefers-contrast` e contraste AA |
+| **Engajamento** | Galeria com abas Interior e Exterior e ampliação das fotos, reviews do Google ao vivo, títulos que sobem palavra por palavra, fotos reveladas como uma demão, faixa de serviços em movimento (com pausa) |
 | **Tipografia** | Hanken Grotesk + Instrument Serif itálico + Geist Mono, sem palavras órfãs em nenhuma quebra de linha |
 | **Antispam** | Campo isca, armadilha de tempo, limite de links e limite de envio, sem captcha |
 
@@ -84,11 +85,12 @@ Nenhuma URL mostra `.html`. O `.htaccess` redireciona `/pagina.html` para `/pagi
 ├── thanks/                    página de obrigado (confirmação só depois de envio real)
 ├── api/
 │   ├── lead.php               recebe os leads da LP (validação, antispam, gravação, aviso)
+│   ├── reviews.php            nota e reviews do Google (Places API, com cache no servidor)
 │   ├── config.php             configurações padrão (sem segredos)
-│   └── .htaccess              só o lead.php é acessível
+│   └── .htaccess              só lead.php e reviews.php são acessíveis
 ├── css/styles.css
 ├── js/
-│   ├── main.js                menu, revelação no scroll, ZIP checker, formulário, órfãs
+│   ├── main.js                menu, animações, galeria, lightbox, reviews, ZIP checker, formulário, órfãs
 │   ├── antispam.js            proteção do formulário
 │   ├── track.js               dataLayer, UTM/gclid/gbraid/wbraid e cliques no telefone
 │   └── zips.js                ZIP codes atendidos
@@ -157,7 +159,7 @@ Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão 
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261211.3`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261217.1`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
@@ -203,6 +205,21 @@ Crie `api/config.local.php` direto no servidor (ele fica fora do Git):
 ```
 
 Depois, envie um lead de teste e confirme que o e-mail chegou (veja também o spam).
+
+### Reviews do Google na home
+
+A seção de reviews da home busca a nota, o total e as reviews mais recentes direto do Perfil da Empresa no Google, pelo `api/reviews.php`. A chave fica só no servidor, e a resposta fica em cache por 12 horas para não gastar chamadas. Sem chave, ou se o Google falhar, a seção mostra o link para as reviews no Google, como antes.
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto com faturamento ativo e ative a **Places API (New)**.
+2. Crie uma chave de API e restrinja: **API restrictions** só para Places API (New) e **Application restrictions** pelo IP do servidor da Hostinger.
+3. Adicione ao `api/config.local.php`:
+
+```php
+    'google_places_key' => 'AIza...',
+    // 'google_place_id' => 'ChIJ...', // opcional: sem ele, o ID é achado uma vez pelo nome da empresa
+```
+
+O Google devolve até 5 reviews ("mais relevantes"). Cards com menos de 4 estrelas não aparecem (`reviews_min_stars`), mas a nota média e o total mostram tudo, como no Google. Com cache de 12 horas são cerca de 60 chamadas por mês, dentro da cota gratuita da Places API.
 
 ### GTM
 

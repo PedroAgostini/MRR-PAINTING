@@ -1,11 +1,11 @@
-# Only the lead endpoint is reachable. Config, local secrets and storage are private.
+# Only the lead and reviews endpoints are reachable. Config, local secrets and storage are private.
 Options -Indexes
 <FilesMatch ".*">
   Require all denied
 </FilesMatch>
-<Files "lead.php">
+<FilesMatch "^(lead|reviews)\.php$">
   Require all granted
-</Files>
+</FilesMatch>
 <IfModule mod_headers.c>
   Header always set X-Robots-Tag "noindex, nofollow"
 </IfModule>

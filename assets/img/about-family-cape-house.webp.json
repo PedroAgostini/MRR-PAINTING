@@ -1,0 +1,11 @@
+{
+  "type": "ai_generated_illustration",
+  "tool": "ChatGPT image generation via Codex CLI (user's account)",
+  "createdOn": "2026-12-17",
+  "userRequest": "Adicionar uma foto de uma familia olhando para uma casa na parte do About Us (se nao tiver, gere ... sem aparencia de IA)",
+  "subject": "Family of four seen from behind on the lawn of a gray-shingled Cape Cod house with white trim and a navy door.",
+  "usage": "Illustration for the About section. Not a real MRR client, family, house or project.",
+  "promptFile": "_source-images/about-family-generation/prompt.txt",
+  "originalFile": "_source-images/about-family-generation/family-b.png",
+  "processing": "Resized from 1536x1024 to 1400x933 and encoded as WebP quality 82. No scene edits."
+}

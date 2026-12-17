@@ -15,26 +15,177 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var PHONE = '(774) 746-0720';
 
-  /* Real Google reviews go here, copied word for word from the Google Business Profile.
-     Example shape: { name: 'First L.', text: 'Exact review text', stars: 5 }
-     While the list is empty the section shows the link to Google instead. */
-  var REVIEWS = [];
-
   /* Hero entrance */
   var hero = document.querySelector('[data-hero]');
   if (hero) requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.add('is-ready'); }); });
 
+  /* Section headings: wrap each word so it can rise into place. Words joined by a
+     non-breaking space (the no-orphans rule above) stay together. */
+  function splitWords(el) {
+    var i = 0;
+    (function walk(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+        if (c.nodeType === 1) { walk(c); return; }
+        if (c.nodeType !== 3 || !/\S/.test(c.nodeValue)) return;
+        var frag = document.createDocumentFragment();
+        c.nodeValue.split(/([ \t\n]+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^[ \t\n]+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var w = document.createElement('span'), inner = document.createElement('span');
+          w.className = 'w';
+          inner.textContent = part;
+          inner.style.setProperty('--i', i++);
+          w.appendChild(inner);
+          frag.appendChild(w);
+        });
+        node.replaceChild(frag, c);
+      });
+    })(el);
+    el.classList.add('split');
+  }
+  if (!reduceMotion) document.querySelectorAll('main .h2').forEach(splitWords);
+
+  /* Photos in a group reveal one after another */
+  document.querySelectorAll('.gal').forEach(function (g) {
+    g.querySelectorAll('.wipe').forEach(function (el, i) { el.style.setProperty('--i', i % 4); });
+  });
+
   /* Reveal on scroll */
-  var rises = document.querySelectorAll('.rise');
+  var rises = document.querySelectorAll('.rise, .wipe, .split, [data-count]');
   if ('IntersectionObserver' in window && !reduceMotion) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        if (e.target.hasAttribute('data-count')) countUp(e.target);
+        io.unobserve(e.target);
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     rises.forEach(function (el) { io.observe(el); });
   } else {
     rises.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  /* Numbers count up the first time they are seen */
+  function countUp(el) {
+    var to = Number(el.getAttribute('data-count')), start = null;
+    if (!to) return;
+    function step(t) {
+      if (start === null) start = t;
+      var p = Math.min(1, (t - start) / 1400);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    }
+    el.textContent = '0';
+    requestAnimationFrame(step);
+  }
+
+  /* Moving services list: pause button (it also pauses on hover) */
+  var ticker = document.querySelector('[data-ticker]');
+  var tickerBtn = document.querySelector('[data-ticker-toggle]');
+  if (ticker && tickerBtn) {
+    tickerBtn.addEventListener('click', function () {
+      var paused = ticker.classList.toggle('is-paused');
+      tickerBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    });
+  }
+
+  /* Gallery tabs: Interior first, Exterior second */
+  var gtabs = document.querySelector('[data-gtabs]');
+  if (gtabs) {
+    var tabs = Array.prototype.slice.call(gtabs.querySelectorAll('[role="tab"]'));
+    var pill = gtabs.querySelector('.gtabs__pill');
+    var movePill = function (tab) {
+      if (!pill) return;
+      pill.style.width = tab.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + tab.offsetLeft + 'px)';
+    };
+    var selectTab = function (tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if (!panel) return;
+        panel.hidden = !on;
+        if (on && focus !== undefined) {
+          panel.querySelectorAll('.wipe').forEach(function (w) { w.classList.add('is-in'); });
+          if (!reduceMotion) {
+            panel.querySelectorAll('.shot').forEach(function (sh, i) { sh.style.setProperty('--i', i); });
+            panel.classList.remove('is-entering');
+            void panel.offsetWidth;
+            panel.classList.add('is-entering');
+          }
+        }
+      });
+      movePill(tab);
+      if (focus) tab.focus();
+    };
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { selectTab(t, false); });
+      t.addEventListener('keydown', function (e) {
+        var n = null;
+        if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') n = tabs[0];
+        if (e.key === 'End') n = tabs[tabs.length - 1];
+        if (n) { e.preventDefault(); selectTab(n, true); }
+      });
+    });
+    if (pill) pill.style.transition = 'none';
+    selectTab(tabs[0]);
+    if (pill) requestAnimationFrame(function () { pill.style.transition = ''; });
+    window.addEventListener('resize', function () {
+      var cur = gtabs.querySelector('[aria-selected="true"]');
+      if (cur) movePill(cur);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { movePill(gtabs.querySelector('[aria-selected="true"]')); });
+  }
+
+  /* Lightbox: tap a gallery photo to see it large, then move through the set */
+  var lb = document.querySelector('[data-lightbox]');
+  if (lb && typeof lb.showModal === 'function') {
+    var lbImg = lb.querySelector('[data-lb-img]'), lbCap = lb.querySelector('[data-lb-cap]'), lbCount = lb.querySelector('[data-lb-count]');
+    var lbList = [], lbIdx = 0, lbOpener = null, touchX = null;
+    var lbShow = function (i) {
+      lbIdx = (i + lbList.length) % lbList.length;
+      var src = lbList[lbIdx];
+      lbImg.classList.remove('is-swap');
+      lbImg.src = src.getAttribute('src');
+      lbImg.alt = src.alt;
+      lbCap.textContent = src.alt;
+      lbCount.textContent = (lbIdx + 1) + ' / ' + lbList.length;
+      if (!reduceMotion) { void lbImg.offsetWidth; lbImg.classList.add('is-swap'); }
+    };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-zoom]');
+      if (!b) return;
+      var set = b.closest('.gal') || document;
+      lbList = Array.prototype.slice.call(set.querySelectorAll('[data-zoom] img'));
+      lbOpener = b;
+      lbShow(lbList.indexOf(b.querySelector('img')));
+      lb.showModal();
+      document.body.style.overflow = 'hidden';
+    });
+    lb.querySelector('[data-lb-close]').addEventListener('click', function () { lb.close(); });
+    lb.querySelector('[data-lb-prev]').addEventListener('click', function () { lbShow(lbIdx - 1); });
+    lb.querySelector('[data-lb-next]').addEventListener('click', function () { lbShow(lbIdx + 1); });
+    lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lightbox__fig')) lb.close(); });
+    lb.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); lbShow(lbIdx + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); lbShow(lbIdx - 1); }
+    });
+    lb.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', function (e) {
+      if (touchX === null) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 50) lbShow(lbIdx + (dx < 0 ? 1 : -1));
+    });
+    lb.addEventListener('close', function () {
+      document.body.style.overflow = '';
+      if (lbOpener) lbOpener.focus();
+    });
   }
 
   /* Mobile drawer */
@@ -135,19 +286,101 @@
     });
   });
 
-  /* Reviews */
+  /* Google reviews: rating and latest reviews from /api/reviews.php (Google Places, cached on the server).
+     If the endpoint is off or fails, the section keeps its link to Google. */
   var track = document.querySelector('[data-reviews]');
-  if (track && REVIEWS.length) {
-    var star = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg>';
-    REVIEWS.slice(0, 3).reverse().forEach(function (r) {
-      var card = document.createElement('figure');
-      card.className = 'rcard';
-      var n = Math.max(0, Math.min(5, r.stars || 5));
-      card.innerHTML = '<blockquote></blockquote><footer><span class="mono"></span><span class="stars" role="img" aria-label="' + n + ' out of 5 stars">' + new Array(n + 1).join(star) + '</span></footer>';
-      card.querySelector('blockquote').textContent = '“' + r.text + '”';
-      card.querySelector('.mono').textContent = r.name + ' · Google';
-      track.insertBefore(card, track.firstChild);
+  var ratingBox = document.querySelector('[data-rating]');
+  function safeUrl(u) { return /^https:\/\//.test(u || '') ? u : ''; }
+  function starRow(n, label) {
+    var span = document.createElement('span');
+    span.className = 'stars';
+    span.setAttribute('role', 'img');
+    span.setAttribute('aria-label', label);
+    span.innerHTML = new Array(n + 1).join('<svg aria-hidden="true"><use href="#i-star"/></svg>');
+    return span;
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function reviewCard(r) {
+    var card = el('figure', 'rcard');
+    card.appendChild(el('blockquote', '', '\u201C' + r.text + '\u201D'));
+    var foot = el('footer');
+    var who = el('div', 'rcard__who');
+    who.appendChild(el('span', 'rcard__av', (r.name || '?').trim().charAt(0).toUpperCase())).setAttribute('aria-hidden', 'true');
+    var meta = el('figcaption');
+    var nameEl = el('strong');
+    var link = safeUrl(r.author_url);
+    if (link) { var a = el('a', '', r.name); a.href = link; a.target = '_blank'; a.rel = 'noopener'; nameEl.appendChild(a); }
+    else nameEl.textContent = r.name;
+    meta.appendChild(nameEl);
+    meta.appendChild(el('small', '', (r.when ? r.when + ' · ' : '') + 'Google'));
+    who.appendChild(meta);
+    foot.appendChild(who);
+    var n = Math.max(1, Math.min(5, r.stars || 5));
+    foot.appendChild(starRow(n, n + ' out of 5 stars'));
+    card.appendChild(foot);
+    return card;
+  }
+  function renderReviews(d) {
+    if (!d || !d.ok) return;
+    var url = safeUrl(d.url), writeUrl = safeUrl(d.write_url);
+    if (ratingBox && d.rating && d.count) {
+      ratingBox.textContent = '';
+      ratingBox.appendChild(el('span', 'rating__num', Number(d.rating).toFixed(1)));
+      var meta = el('span', 'rating__meta');
+      meta.appendChild(starRow(Math.round(d.rating), 'Rated ' + Number(d.rating).toFixed(1) + ' out of 5 on Google'));
+      var count = el(url ? 'a' : 'span', '', 'Based on ' + d.count + ' Google review' + (d.count === 1 ? '' : 's'));
+      if (url) { count.href = url; count.target = '_blank'; count.rel = 'noopener'; }
+      meta.appendChild(count);
+      ratingBox.appendChild(meta);
+      ratingBox.hidden = false;
+    }
+    var list = (d.reviews || []).filter(function (r) { return r && r.text; });
+    if (!track || !list.length) return;
+    var marq = el('div', 'rmarq');
+    var col = el('div', 'rmarq__col');
+    list.forEach(function (r) { col.appendChild(reviewCard(r)); });
+    if (list.length >= 3 && !reduceMotion) {
+      list.forEach(function (r) {
+        var clone = reviewCard(r);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; });
+        col.appendChild(clone);
+      });
+      col.style.setProperty('--dur', (list.length * 11) + 's');
+    } else {
+      marq.classList.add('rmarq--static');
+    }
+    marq.appendChild(col);
+    var foot = el('div', 'rfoot');
+    var src = el('p', 'rfoot__src');
+    var g = track.querySelector('.gpanel__logo svg');
+    if (g) src.appendChild(g.cloneNode(true));
+    src.appendChild(document.createTextNode('Reviews from Google'));
+    foot.appendChild(src);
+    var links = el('p', 'rfoot__links');
+    [[url, 'See All Reviews'], [writeUrl, 'Write a Review']].forEach(function (l) {
+      if (!l[0]) return;
+      var a = el('a', 'link-arrow', l[1]);
+      a.href = l[0]; a.target = '_blank'; a.rel = 'noopener';
+      a.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-arrow"/></svg>');
+      links.appendChild(a);
     });
+    foot.appendChild(links);
+    track.textContent = '';
+    track.appendChild(marq);
+    track.appendChild(foot);
+    track.closest('.reviews').classList.add('has-reviews');
+  }
+  if (track && window.fetch) {
+    fetch('/api/reviews.php', { headers: { Accept: 'application/json' } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(renderReviews)
+      .catch(function () {});
   }
 
   /* Estimate form: three steps */

@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preload" href="assets/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/img/hero-crew-shingle-cottage.webp" imagesrcset="assets/img/hero-crew-shingle-cottage-900.webp 900w, assets/img/hero-crew-shingle-cottage.webp 1600w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="css/styles.css?v=20261211.3">
+<link rel="stylesheet" href="css/styles.css?v=20261217.1">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">
 {
@@ -110,6 +110,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5.5h15v10h-8l-4.5 4v-4H4.5z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12h-15M10.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -178,6 +180,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <main id="main">
 
+  <div class="frame ticker-frame">
+    <div class="ticker" data-ticker>
+      <p class="sr-only">Services: interior painting, exterior painting, cabinets and doors, skim coating, popcorn ceiling removal, wallpaper removal, stairs and trim, power washing and commercial painting.</p>
+      <div class="ticker__track" aria-hidden="true">
+        <ul><li>Interior Painting</li><li class="is-serif">Exterior Painting</li><li>Cabinets &amp; Doors</li><li class="is-serif">Skim Coating</li><li>Popcorn Ceiling Removal</li><li class="is-serif">Wallpaper Removal</li><li>Stairs &amp; Trim</li><li class="is-serif">Power Washing</li><li>Commercial Painting</li></ul>
+        <ul><li>Interior Painting</li><li class="is-serif">Exterior Painting</li><li>Cabinets &amp; Doors</li><li class="is-serif">Skim Coating</li><li>Popcorn Ceiling Removal</li><li class="is-serif">Wallpaper Removal</li><li>Stairs &amp; Trim</li><li class="is-serif">Power Washing</li><li>Commercial Painting</li></ul>
+      </div>
+      <button class="ticker__toggle" type="button" aria-pressed="false" data-ticker-toggle><svg class="ticker__pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><svg class="ticker__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span class="sr-only">Pause the moving services list</span></button>
+    </div>
+  </div>
 
   <section class="frame" id="services" aria-labelledby="services-title">
     <div class="panel panel--paper section">
@@ -253,20 +265,37 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="inner">
         <div class="shead">
           <h2 class="h2" id="work-title">The Work We Take On, <em>in Pictures.</em></h2>
-          <p class="lede">Photos from our own job sites, from prep to the final coat.</p>
+          <p class="lede">Photos from our own job sites, from prep to the final coat. Tap any photo to see it up close.</p>
         </div>
-        <div class="work">
-          <figure class="shot shot--lead rise"><img src="assets/img/work-crew-ladders-clouds.webp" alt="MRR crew on ladders painting a large gray shingled house under a bright, cloudy sky" width="1400" height="1050" loading="lazy" decoding="async"></figure>
-          <div class="work__side">
-            <figure class="shot rise"><img src="assets/img/work-board-batten-house.webp" alt="White board and batten house with dark windows, masked for spraying" width="1200" height="900" loading="lazy" decoding="async"></figure>
-            <figure class="shot rise"><img src="assets/img/work-spraying-siding.webp" alt="MRR painter on a ladder spraying white board and batten siding" width="1200" height="900" loading="lazy" decoding="async"></figure>
-          </div>
+
+        <div class="gtabs" role="tablist" aria-label="Project photos" data-gtabs>
+          <button class="gtabs__tab" type="button" role="tab" id="tab-interior" aria-controls="gal-interior" aria-selected="true">Interior <span class="gtabs__n">7</span></button>
+          <button class="gtabs__tab" type="button" role="tab" id="tab-exterior" aria-controls="gal-exterior" aria-selected="false" tabindex="-1">Exterior <span class="gtabs__n">7</span></button>
+          <span class="gtabs__pill" aria-hidden="true"></span>
         </div>
-        <div class="work__row">
-          <figure class="shot rise"><img src="assets/img/work-waterfront-crew.webp" alt="MRR crew painting a shingled waterfront cottage above a dock" width="1200" height="900" loading="lazy" decoding="async"></figure>
-          <figure class="shot rise"><img src="assets/img/work-staining-porch-ceiling.webp" alt="Brush laying fresh stain on a beadboard porch ceiling" width="1200" height="900" loading="lazy" decoding="async"></figure>
-          <figure class="shot rise"><img src="assets/img/work-shingle-trim-ladder.webp" alt="MRR painters brushing trim on a cedar shingle house with green shutters" width="1200" height="900" loading="lazy" decoding="async"></figure>
+
+        <div class="gal" id="gal-interior" role="tabpanel" aria-labelledby="tab-interior">
+          <h3 class="gal__nojs">Interior</h3>
+          <figure class="shot shot--wide wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/lp-hero-hall-wainscoting.webp" srcset="assets/img/lp-hero-hall-wainscoting-900.webp 900w, assets/img/lp-hero-hall-wainscoting.webp 1600w" sizes="(max-width: 900px) 100vw, 50vw" alt="MRR painter brushing white wainscoting in a bright interior hallway" width="1600" height="1000" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/gal-int-vaulted-ceiling-spray.webp" alt="MRR painter in a protective suit on a ladder spraying a vaulted ceiling, with the windows masked" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/lp-work-open-staircase.webp" alt="Open staircase with white risers, wood treads and black iron balusters" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/lp-why-railing-spray.webp" alt="MRR painter in protective gear spraying white stair railings, with the edges masked in blue tape" width="900" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/lp-work-trim-brushwork.webp" alt="Close view of a brush cutting a clean line along white interior trim" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/lp-work-wainscoting-baseboard.webp" alt="MRR painter brushing paint along a baseboard below white wainscoting" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/lp-work-interior-staircase.webp" alt="Interior staircase with wood treads and freshly painted white walls, protected with plastic during the work" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
         </div>
+
+        <div class="gal" id="gal-exterior" role="tabpanel" aria-labelledby="tab-exterior">
+          <h3 class="gal__nojs">Exterior</h3>
+          <figure class="shot shot--wide wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/work-crew-ladders-clouds.webp" alt="MRR crew on ladders painting a large gray shingled house under a bright, cloudy sky" width="1400" height="1050" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/gal-ext-board-batten-house.webp" alt="White board and batten house with dark windows, masked for spraying" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/gal-ext-spraying-siding.webp" alt="MRR painter on a ladder spraying white board and batten siding" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/gal-ext-shingle-trim-ladder.webp" alt="MRR painters brushing trim on a cedar shingle house with green shutters" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/gal-ext-staining-porch-ceiling.webp" alt="Brush laying fresh stain on a beadboard porch ceiling" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/gal-ext-waterfront-cottage.webp" alt="MRR crew painting a shingled waterfront cottage above a dock and seawall" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+          <figure class="shot wipe"><button class="shot__btn" type="button" data-zoom><img src="assets/img/gal-ext-crew-ladders-entry.webp" alt="MRR crew on ladders painting the entry and upper windows of a gray-sided house" width="960" height="1200" loading="lazy" decoding="async"></button></figure>
+        </div>
+
         <div class="svc-cta">
           <p>Want this look on your house?</p>
           <a class="btn btn--ink" href="#estimate"><span class="btn__label">Get My Free Estimate</span><span class="btn__arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
@@ -299,6 +328,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="panel panel--navy reviews__lead rise">
         <h2 class="h2" id="reviews-title">Hear It From <em>Our Clients.</em></h2>
         <div>
+          <div class="rating" data-rating hidden></div>
           <p class="lede">Our clients leave their reviews on Google, in their own words. Read them before you call.</p>
           <div class="actions">
             <a class="btn btn--light" href="#estimate"><span class="btn__label">Become Our Next Client</span><span class="btn__arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
@@ -318,8 +348,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <section class="frame" id="about" aria-labelledby="about-title">
     <div class="about">
-      <figure class="about__photo rise">
-        <img src="assets/img/about-painter-spraying-siding.webp" alt="MRR painter in a respirator spraying white board and batten siding from a ladder" width="1200" height="900" loading="lazy" decoding="async">
+      <figure class="about__photo wipe">
+        <img src="assets/img/about-family-cape-house.webp" alt="A family of four on their front lawn, looking up at a gray-shingled Cape Cod house with crisp white trim and a navy front door" width="1400" height="933" loading="lazy" decoding="async">
       </figure>
       <div class="panel panel--navy about__text rise">
         <img class="watermark" src="assets/logo/mrr-badge-white.svg" alt="" aria-hidden="true" width="760" height="563" loading="lazy">
@@ -328,7 +358,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p>In 2015 he founded MRR Painting Services. Today his licensed and insured team paints homes across Cape Cod, known for thorough preparation, clear communication and schedules that hold.</p>
         <dl class="about__facts">
           <div><dt class="sr-only">Founded</dt><dd>Founded in 2015</dd></div>
-          <div><dt class="sr-only">Experience</dt><dd>22+ years in the trade</dd></div>
+          <div><dt class="sr-only">Experience</dt><dd><span data-count="22">22</span>+ years in the trade</dd></div>
           <div><dt class="sr-only">Owner</dt><dd>Led by Marcos Ribeiro</dd></div>
         </dl>
         <div><a class="btn btn--light" href="#estimate"><span class="btn__label">Hire Our Local Crew</span><span class="btn__arrow"><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></a></div>
@@ -549,15 +579,23 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 
+<dialog class="lightbox" data-lightbox aria-label="Project photo">
+  <figure class="lightbox__fig"><img data-lb-img src="data:," alt=""><figcaption data-lb-cap></figcaption></figure>
+  <p class="lightbox__count mono" data-lb-count></p>
+  <button class="lightbox__btn lightbox__close" type="button" data-lb-close><svg aria-hidden="true"><use href="#i-close"/></svg><span class="sr-only">Close photo</span></button>
+  <button class="lightbox__btn lightbox__prev" type="button" data-lb-prev><svg aria-hidden="true"><use href="#i-back"/></svg><span class="sr-only">Previous photo</span></button>
+  <button class="lightbox__btn lightbox__next" type="button" data-lb-next><svg aria-hidden="true"><use href="#i-arrow"/></svg><span class="sr-only">Next photo</span></button>
+</dialog>
+
 <nav class="mbar" aria-label="Quick contact" data-mbar>
   <a href="tel:+17747460720"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call</a>
   <a href="sms:+17747460720"><svg aria-hidden="true"><use href="#i-text"/></svg>Text</a>
   <a class="is-primary" href="#estimate">Free Estimate</a>
 </nav>
 
-<script src="js/zips.js?v=20261211.3" defer></script>
-<script src="js/track.js?v=20261211.3" defer></script>
-<script src="js/antispam.js?v=20261211.3" defer></script>
-<script src="js/main.js?v=20261211.3" defer></script>
+<script src="js/zips.js?v=20261217.1" defer></script>
+<script src="js/track.js?v=20261217.1" defer></script>
+<script src="js/antispam.js?v=20261217.1" defer></script>
+<script src="js/main.js?v=20261217.1" defer></script>
 </body>
 </html>

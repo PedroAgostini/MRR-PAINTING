@@ -2,17 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://mrrpainting.escolats.com.br/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/hero-crew-shingle-cottage.webp</image:loc></image:image>
     <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/work-crew-ladders-clouds.webp</image:loc></image:image>
-    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/work-board-batten-house.webp</image:loc></image:image>
-    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/work-spraying-siding.webp</image:loc></image:image>
-    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/work-waterfront-crew.webp</image:loc></image:image>
-    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/work-staining-porch-ceiling.webp</image:loc></image:image>
-    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/work-shingle-trim-ladder.webp</image:loc></image:image>
-    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/about-painter-spraying-siding.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/gal-int-vaulted-ceiling-spray.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/gal-ext-board-batten-house.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/gal-ext-spraying-siding.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/gal-ext-shingle-trim-ladder.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/gal-ext-staining-porch-ceiling.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/gal-ext-waterfront-cottage.webp</image:loc></image:image>
+    <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/gal-ext-crew-ladders-entry.webp</image:loc></image:image>
     <image:image><image:loc>https://mrrpainting.escolats.com.br/assets/img/og-image.jpg</image:loc></image:image>
   </url>
   <url>
