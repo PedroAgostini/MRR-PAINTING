@@ -358,7 +358,7 @@
     marq.appendChild(col);
     var foot = el('div', 'rfoot');
     var src = el('p', 'rfoot__src');
-    var g = track.querySelector('.gpanel__logo svg');
+    var g = track.querySelector('.gpanel__logo svg, .rfoot__src svg');
     if (g) src.appendChild(g.cloneNode(true));
     src.appendChild(document.createTextNode('Reviews from Google'));
     foot.appendChild(src);
@@ -375,6 +375,10 @@
     track.appendChild(marq);
     track.appendChild(foot);
     track.closest('.reviews').classList.add('has-reviews');
+  }
+  var staticReviews = document.getElementById('reviews-static');
+  if (track && staticReviews) {
+    try { renderReviews(JSON.parse(staticReviews.textContent)); } catch (err) { /* keep the link to Google */ }
   }
   if (track && window.fetch) {
     fetch('/api/reviews.php', { headers: { Accept: 'application/json' } })

@@ -368,7 +368,7 @@ p, li, dd, dt, blockquote, label, figcaption, .lede { text-wrap: pretty; }
 .rmarq--static { height: auto; -webkit-mask-image: none; mask-image: none; }
 .rmarq--static .rmarq__col { animation: none; }
 .rcard { box-shadow: 0 1px 0 var(--line); }
-.rcard blockquote { font-size: 1.0625rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
+.rcard blockquote { font-size: 1.0625rem; white-space: pre-line; }
 .rcard__who { display: flex; align-items: center; gap: 12px; }
 .rcard__av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 600; }
 .rcard__who strong { display: block; font-weight: 600; line-height: 1.2; }

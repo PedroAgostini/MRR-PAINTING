@@ -159,7 +159,7 @@ Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão 
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261217.1`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261217.2`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
@@ -218,6 +218,8 @@ A seção de reviews da home busca a nota, o total e as reviews mais recentes di
     'google_places_key' => 'AIza...',
     // 'google_place_id' => 'ChIJ...', // opcional: sem ele, o ID é achado uma vez pelo nome da empresa
 ```
+
+Enquanto a chave não existe, a seção mostra as reviews copiadas palavra por palavra do perfil (bloco `reviews-static` no fim do `index.html`, atualizado à mão). Com a chave, o feed ao vivo substitui esse bloco.
 
 O Google devolve até 5 reviews ("mais relevantes"). Cards com menos de 4 estrelas não aparecem (`reviews_min_stars`), mas a nota média e o total mostram tudo, como no Google. Com cache de 12 horas são cerca de 60 chamadas por mês, dentro da cota gratuita da Places API.
 
