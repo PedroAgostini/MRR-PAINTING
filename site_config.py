@@ -2,13 +2,13 @@
 Change a value here, then run: python build_pages.py && python build_lp.py
 (index.html is hand written: keep its phone, email, GTM ID and ?v= in step with this file.)"""
 
-# Current host. mrrpainting.escolats.com.br is the TEST environment (the server sends noindex there).
-SITE_URL = 'https://mrrpainting.escolats.com.br'
+# Final domain. Copies served from *.escolats.com.br (test environment) get noindex from the .htaccess.
+SITE_URL = 'https://mrrpainting.com'
 # Set True only when the site runs on the final domain: adds canonical tags to the landing page.
-PRODUCTION = False
+PRODUCTION = True
 
 # Cache busting for CSS and JS. Change on every deploy.
-V = '20261217.2'
+V = '20261217.3'
 
 # Google Tag Manager container (confirmed by the media manager). GA4 and Ads tags live inside GTM.
 GTM_ID = 'GTM-MBSLQ7XJ'

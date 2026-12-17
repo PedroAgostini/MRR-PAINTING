@@ -7,7 +7,7 @@
 **Site institucional de uma empresa de pintura residencial e comercial em Cape Cod, Massachusetts.**
 One page em inglês americano, feita para converter visitas de busca orgânica em pedidos de orçamento.
 
-[**mrrpainting.escolats.com.br**](https://mrrpainting.escolats.com.br) &nbsp;·&nbsp; [Cartão de visitas](https://mrrpainting.escolats.com.br/redirect)
+[**mrrpainting.com**](https://mrrpainting.com) &nbsp;·&nbsp; [Cartão de visitas](https://mrrpainting.com/redirect)
 
 <br>
 
@@ -159,7 +159,7 @@ Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão 
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261217.2`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261217.3`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
@@ -198,7 +198,7 @@ Crie `api/config.local.php` direto no servidor (ele fica fora do Git):
 ```php
 <?php return [
     'notify_to'  => ['mrrpaintingservices@gmail.com'],
-    'from_email' => 'no-reply@mrrpainting.escolats.com.br', // caixa que exista no domínio
+    'from_email' => 'no-reply@mrrpainting.com', // caixa que exista no domínio
     'ip_salt'    => 'uma frase longa e aleatória',
     // 'webhook_url' => 'https://hook.make.com/...', // opcional (CRM, Sheets)
 ];
@@ -227,9 +227,11 @@ O Google devolve até 5 reviews ("mais relevantes"). Cards com menos de 4 estrel
 
 O container `GTM-MBSLQ7XJ` está em todas as páginas. As tags de GA4 e Google Ads são criadas dentro do GTM, usando o evento `generate_lead` como conversão principal.
 
-### Ambiente de teste
+### Domínio e ambiente de teste
 
-No domínio `escolats.com.br` o `.htaccess` envia `X-Robots-Tag: noindex, nofollow` em todas as páginas. No domínio definitivo, troque `SITE_URL`, ligue `PRODUCTION = True` no `site_config.py` (canonical) e rode os scripts.
+O domínio oficial é **mrrpainting.com** (`SITE_URL` e `PRODUCTION = True` no `site_config.py`). Canonical, Open Graph, JSON-LD, sitemap, robots, llms e vCard usam esse endereço. O `www` redireciona para o domínio sem `www`, sempre em HTTPS.
+
+Se o mesmo repositório for publicado no `mrrpainting.escolats.com.br`, o `.htaccess` envia `X-Robots-Tag: noindex, nofollow` lá, e o teste nunca concorre com o site oficial no Google.
 
 <br>
 

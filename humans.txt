@@ -11,10 +11,12 @@ Site: https://eusouts.com.br/
 The MRR crew, for the job site photos.
 
 /* SITE */
-Last update: 2026/12/11
+Last update: 2026/12/17
+Domain: https://mrrpainting.com
 Language: English (US)
 Standards: HTML5, CSS3, WCAG 2.2 AA, Schema.org
 Components: Vanilla JavaScript, no frameworks
 Fonts: Hanken Grotesk, Instrument Serif, Geist Mono (self hosted)
-Forms: Web3Forms
+Forms: Web3Forms (home), own PHP lead endpoint (/lp/)
+Reviews: Google Business Profile
 Hosting: Hostinger

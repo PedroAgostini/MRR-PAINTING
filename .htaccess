@@ -1,4 +1,4 @@
-# MRR Painting Services | mrrpainting.escolats.com.br
+# MRR Painting Services | mrrpainting.com
 # Apache config for Hostinger. Clean URLs (no .html), HTTPS, caching and security headers.
 
 Options -Indexes -MultiViews
@@ -15,7 +15,7 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # 2. Drop www
+  # 2. Drop www (www.mrrpainting.com goes to mrrpainting.com)
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
@@ -69,7 +69,7 @@ ErrorDocument 404 /404.html
 
 # Clean cache
 # HTML always revalidates, so every deploy shows up right away.
-# CSS and JS are versioned with ?v=YYYYMMDD in every page. Change the number on deploy.
+# CSS and JS are versioned with ?v=YYYYMMDD.N in every page (V in site_config.py). Change it on every deploy.
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresDefault "access plus 1 hour"
@@ -119,6 +119,7 @@ ErrorDocument 404 /404.html
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
   Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
   Header always set Cross-Origin-Opener-Policy "same-origin"
 </IfModule>
 

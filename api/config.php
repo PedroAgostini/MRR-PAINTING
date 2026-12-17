@@ -17,7 +17,7 @@ $cfg = [
     // Who receives the lead notification email.
     'notify_to'        => ['mrrpaintingservices@gmail.com'],
     // Sender. Use a mailbox that exists on the hosting domain so Gmail accepts it.
-    'from_email'       => 'no-reply@mrrpainting.escolats.com.br',
+    'from_email'       => 'no-reply@mrrpainting.com',
     'from_name'        => 'MRR Painting Website',
     // Optional: POST every new lead as JSON to a CRM, Make or Google Sheets webhook.
     'webhook_url'      => '',
