@@ -140,6 +140,7 @@ FOOTER = f'''<footer class="frame">
           <li><a href="tel:{PHONE_T}">{PHONE}</a></li>
           <li><a href="mailto:{EMAIL}">Email us</a></li>
           <li><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="{FACEBOOK}" target="_blank" rel="noopener">Facebook</a></li>
           <li><a href="{GOOGLE}" target="_blank" rel="noopener">Google reviews</a></li>
           <li><span class="nw">Mon to Sat,</span> <span class="nw">7 AM to 5 PM</span></li>
         </ul>
@@ -234,7 +235,7 @@ PRIVACY = f'''    <div class="doc__body">
         <li><strong>Gmail</strong> hosts our business email.</li>
         <li><strong>Hostinger</strong> hosts this website.</li>
       </ul>
-      <p>Links to Instagram and to our Google reviews take you to those platforms, where their own policies apply.</p>
+      <p>Links to Instagram, Facebook and our Google reviews take you to those platforms, where their own policies apply.</p>
 
       <h2>How We Use Your Information</h2>
       <ul>
@@ -294,7 +295,7 @@ TERMS = f'''    <div class="doc__body">
       <p>The MRR name, logo, text and project photos on this site belong to MRR Painting Services or are used with permission. You may share links to the site, but you may not reuse its content without written permission.</p>
 
       <h2>Links to Other Sites</h2>
-      <p>The site links to services we do not control, such as Instagram, Google and Google Maps. We are not responsible for their content or practices.</p>
+      <p>The site links to services we do not control, such as Instagram, Facebook, Google and Google Maps. We are not responsible for their content or practices.</p>
 
       <h2>No Warranties</h2>
       <p>We work to keep the site accurate and available, but it is provided &ldquo;as is.&rdquo; We do not guarantee that it will always be free of errors or interruptions. Any warranty for painting work is stated in the written agreement for that job.</p>
@@ -352,7 +353,7 @@ else:
     fb_item = '''    <!-- Facebook: the page does not exist yet. Set FACEBOOK in build_pages.py and rebuild to show it here. -->
 '''
 
-card_desc = 'Contact card for MRR Painting Services. Call, text, email, follow on Instagram or save our contact in one tap.'
+card_desc = 'Contact card for MRR Painting Services. Call, text, email, follow us on Instagram and Facebook or save our contact in one tap.'
 card = f'''{head('MRR Painting Services | Contact Card', card_desc, '/redirect', 'noindex, follow')}
 <body class="cardpage">
 {GTM_BODY}
@@ -392,6 +393,7 @@ vcf = '\r\n'.join([
     'TITLE:House Painting on Cape Cod', f'TEL;TYPE=CELL,VOICE:{PHONE_T}', f'EMAIL;TYPE=INTERNET,WORK:{EMAIL}',
     f'URL:{D}/', 'ADR;TYPE=WORK:;;;South Yarmouth;MA;02664;USA',
     f'X-SOCIALPROFILE;TYPE=instagram:{INSTA}',
+    f'X-SOCIALPROFILE;TYPE=facebook:{FACEBOOK}',
     'NOTE:Interior and exterior painting across Cape Cod. Mon to Sat\\, 7 AM to 5 PM.',
     'END:VCARD', ''])
 with open(os.path.join(SITE, 'assets', 'mrr-painting-services.vcf'), 'w', encoding='utf-8', newline='') as f:

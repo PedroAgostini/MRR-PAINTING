@@ -65,7 +65,7 @@ Não há framework, build nem dependências. São arquivos estáticos prontos pa
 | `/terms-of-use` | `terms-of-use.html` | ✅ |
 | `/lp/` | `lp/index.html` (landing page de pintura interna para mídia paga) | ✅ (❌ no ambiente de teste) |
 | `/thanks/` | `thanks/index.html` (confirmação global dos formulários da LP) | ❌ |
-| `/redirect` | `redirect.html` (cartão de visitas com site, telefone, SMS, e-mail, Instagram e vCard) | ❌ |
+| `/redirect` | `redirect.html` (cartão de visitas com site, telefone, SMS, e-mail, Instagram, Facebook e vCard) | ❌ |
 | qualquer outra | `404.html` | ❌ |
 
 Nenhuma URL mostra `.html`. O `.htaccess` redireciona `/pagina.html` para `/pagina` (301) e serve o arquivo por dentro.

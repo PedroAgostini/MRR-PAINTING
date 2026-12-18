@@ -20,7 +20,7 @@ EMAIL = 'mrrpaintingservices@gmail.com'
 BASE_CITY = 'South Yarmouth, MA'
 INSTA = 'https://www.instagram.com/mrrpainting/'
 GOOGLE = 'https://share.google/KifPkr7HjXNF8S2WV'
-FACEBOOK = ''  # the page does not exist yet
+FACEBOOK = 'https://www.facebook.com/profile.php?id=61591563478592'
 
 # Content flags: anything False stays off the landing page until the client confirms it.
 FLAGS = {
