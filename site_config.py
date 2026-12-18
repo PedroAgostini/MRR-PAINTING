@@ -8,7 +8,7 @@ SITE_URL = 'https://mrrpainting.com'
 PRODUCTION = True
 
 # Cache busting for CSS and JS. Change on every deploy.
-V = '20261217.5'
+V = '20261218.1'
 
 # Google Tag Manager container (confirmed by the media manager). GA4 and Ads tags live inside GTM.
 GTM_ID = 'GTM-MBSLQ7XJ'

@@ -394,22 +394,19 @@ p, li, dd, dt, blockquote, label, figcaption, .lede { text-wrap: pretty; }
 @media (max-width: 900px) { .about { grid-template-columns: minmax(0, 1fr); } .about__photo { min-height: 340px; } }
 @media (max-width: 520px) { .about__facts { grid-template-columns: minmax(0, 1fr); } }
 
-/* Process */
-.steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.step { display: flex; flex-direction: column; gap: 14px; background: var(--paper); border-radius: 12px; padding: clamp(24px, 2.6vw, 36px); min-height: 300px; }
-.step__n { font-family: var(--serif); font-style: italic; font-size: clamp(3.5rem, 2.6rem + 2vw, 5rem); line-height: .8; color: var(--navy); padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
-.step__t { font-size: clamp(1.375rem, 1.1rem + .8vw, 1.75rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
-.step__p { color: var(--muted); text-wrap: pretty; }
-.step__act { margin-top: auto; padding-top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
-.step__fact { color: var(--ink); font-weight: 600; line-height: 1.45; padding: 18px 0 13px; }
-.step--navy { background: var(--navy); color: var(--on-dark); }
-.step--signal { background: var(--signal-deep); color: #fff; }
-.step--navy .step__n, .step--signal .step__n { color: #fff; border-bottom-color: rgba(255, 255, 255, .22); }
-.step--navy .step__p { color: var(--on-dark-muted); }
-.step--signal .step__p { color: #EAF1FF; }
-.step--navy .step__fact { color: #fff; }
-.step--navy .link-arrow, .step--signal .link-arrow { color: #fff; }
-@media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } .step { min-height: 0; } }
+/* Service area */
+.area { background: var(--ink); color: var(--on-dark); border-radius: 12px; overflow: hidden; }
+.area__map { position: relative; height: clamp(320px, 36vw, 470px); background: #1C2033; }
+.area__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: invert(.9) grayscale(1) sepia(.18) hue-rotate(190deg) saturate(1.5) contrast(.92); }
+.area__info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 32px; padding: clamp(24px, 3vw, 40px); }
+.area__info dt { font-size: .8125rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--on-dark-muted); }
+.area__info dd { margin-top: 6px; font-size: clamp(1.0625rem, 1rem + .3vw, 1.25rem); font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.area__info a { color: inherit; text-decoration: none; }
+.area__info a:hover { text-decoration: underline; }
+.area__towns { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--line-dark); }
+.area__towns ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.area__towns li { font-size: .9375rem; font-weight: 500; letter-spacing: 0; padding: 6px 13px; border: 1px solid var(--line-dark); border-radius: 999px; }
+@media (max-width: 760px) { .area__info { grid-template-columns: minmax(0, 1fr); } }
 
 /* FAQ */
 .faq { border-top: 1px solid var(--line); }
@@ -425,13 +422,11 @@ p, li, dd, dt, blockquote, label, figcaption, .lede { text-wrap: pretty; }
 /* Contact */
 .contact { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 12px; }
 .contact__side { display: flex; flex-direction: column; gap: 12px; }
-.contact__info { padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 22px; }
+.contact__info { flex: 1; padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; gap: 22px; }
 .contact__info dl { display: grid; gap: 16px; }
 .contact__info dd { margin-top: 2px; font-size: 1.125rem; }
 .contact__info dd a { text-decoration: none; }
 .contact__info dd a:hover { text-decoration: underline; }
-.contact__map { border-radius: 12px; overflow: hidden; min-height: 300px; flex: 1; background: var(--fog-2); position: relative; }
-.contact__map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .est { background: var(--paper); border-radius: 12px; padding: clamp(24px, 3.4vw, 48px); }
 .est__progress { display: flex; gap: 6px; margin: 18px 0 24px; }
 .est__progress span { flex: 1; height: 4px; border-radius: 4px; background: var(--fog-2); transition: background-color .3s var(--ease); }

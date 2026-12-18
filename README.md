@@ -38,7 +38,7 @@ One page em inglês americano, feita para converter visitas de busca orgânica e
 
 ## Sobre o projeto
 
-A MRR Painting Services pinta casas e comércios em Cape Cod desde 2015. O site apresenta os serviços, as fotos reais das obras, o processo de trabalho e as dúvidas mais comuns. Tudo leva a um formulário de orçamento em três etapas.
+A MRR Painting Services pinta casas e comércios em Cape Cod desde 2015. O site apresenta os serviços, as fotos reais das obras, a área atendida no mapa e as dúvidas mais comuns. Tudo leva a um formulário de orçamento em três etapas.
 
 Não há framework, build nem dependências. São arquivos estáticos prontos para subir na Hostinger.
 
@@ -159,7 +159,7 @@ Dados compartilhados ficam no `site_config.py`: domínio, `PRODUCTION`, versão 
 | Imagens | 30 dias |
 | manifest, txt, xml | 1 dia |
 
-CSS e JS são chamados com `?v=20261217.5`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
+CSS e JS são chamados com `?v=20261218.1`. **A cada deploy, troque esse número** no `index.html` e no `site_config.py` (constante `V`), depois rode os scripts, para todo mundo receber a versão nova.
 
 <br>
 
